@@ -77,6 +77,10 @@ works below.
 The lava hall is two cubes high. Keep to
 the upper half: the floor is molten rock
 and it burns through shields fast.
+
+New here: sparks, yellow blasting
+charges that fly straight at you and go
+off. Shoot them before they reach you.
 $P
 $C6
 ORDERS
