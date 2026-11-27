@@ -204,3 +204,49 @@ def reactor_wreck():
     pts = _ring(7, 3.4, -4.5) + _ring(7, 4.0, -2.0, 0.3) + [(0.8, -0.6, 0.5), (-1.0, -1.0, -0.6)]
     faces = [(f, (0.18, 0.15, 0.14)) for f in hull_faces(pts)]
     return Model(pts, faces)
+
+
+def _shade(pts, faces_colour):
+    p = np.asarray(pts)
+    faces = []
+    for f in hull_faces(pts):
+        q = p[list(f)]
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        n /= np.linalg.norm(n)
+        faces.append((f, faces_colour(f, n)))
+    return Model(pts, faces)
+
+
+def wasp():
+    """Small and quick: a long dart with a stinger and swept vanes."""
+    pts = [(0.0, 0.0, 2.8), (0.0, 0.0, -2.0), (-2.2, 0.2, -1.2), (2.2, 0.2, -1.2),
+           (0.0, 0.9, -0.6), (0.0, -0.7, -0.2), (-0.6, 0.0, 1.0), (0.6, 0.0, 1.0)]
+
+    def colour(f, n):
+        if 0 in f:
+            return (0.95, 0.9, 0.25)            # the stinger
+        if n[1] > 0.3:
+            return (0.35, 0.7, 0.2)
+        if n[1] < -0.3:
+            return (0.12, 0.25, 0.08)
+        return (0.22, 0.45, 0.12)
+    return _shade(pts, colour)
+
+
+def brute():
+    """Big and slow: a heavy block with a sloped brow and two gun pods."""
+    pts = [(-4.0, -3.0, -4.0), (4.0, -3.0, -4.0), (-4.0, -3.0, 3.0), (4.0, -3.0, 3.0),
+           (-3.2, 2.6, -3.5), (3.2, 2.6, -3.5), (-2.4, 1.6, 4.2), (2.4, 1.6, 4.2),
+           (-4.6, -0.6, 2.0), (4.6, -0.6, 2.0), (0.0, -1.0, 5.0)]
+
+    def colour(f, n):
+        if n[2] > 0.5 and n[1] > 0.2:
+            return (0.85, 0.3, 0.9)             # the visor
+        if n[2] > 0.5:
+            return (0.35, 0.2, 0.45)
+        if n[1] > 0.4:
+            return (0.45, 0.42, 0.5)
+        if n[1] < -0.4:
+            return (0.15, 0.13, 0.18)
+        return (0.3, 0.28, 0.36)
+    return _shade(pts, colour)

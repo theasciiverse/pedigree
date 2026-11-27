@@ -122,7 +122,7 @@ The engine looks for `pedigree.hog` and the built-in campaign
   one 20-unit cube per character, its letter the wall set (`g b u r o m`,
   upper case adds a ceiling lamp), `@` the start facing up the page.
   Static light is computed per corner from the lamps. Markers: `*` a
-  drone, `&` the reactor (120 shields, set in the level header), `+`
+  drone, `^` a wasp, `#` a brute (robots turn toward the start), `&` the reactor (120 shields, set in the level header), `+`
   shield boost, `%` energy, `!` four missiles. `=` is a cube with an
   auto-closing sliding door on each open side, `L` the same locked until
   the reactor dies (listed as the reactor's links). `X` is past the
@@ -143,6 +143,13 @@ The engine looks for `pedigree.hog` and the built-in campaign
   weapons in the engine's slots (0 the Pulse gun, 5 the drone's shot,
   8 the Impact missile, 9 the flare; the rest copy the Pulse gun); the
   drone robot (model 1, AIB_NORMAL); every pick-up type shows the glow.
+
+Campaign so far (2026-11-27): level01 First Light, level02 Deep Seam
+(gold gallery, wasp nests, two brutes at the reactor hall); every
+`data/levels/*.txt` becomes a level of `pedigree.mn2`, in name order.
+Robots: drone (model 1), wasp (model 4, fast, rapid stings, weapon 10),
+brute (model 5, slow, 60 shields, two guns, heavy bolts, weapon 24,
+drops a shield boost half the time).
 
 First flight 2026-11-27: `level01.txt` ("First Light", 54 cubes, a metal
 start room, rock tunnels, a shaft up to a cavern) loads, renders and

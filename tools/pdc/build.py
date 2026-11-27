@@ -16,14 +16,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 DATA = os.path.join(ROOT, "data")
 
 
-def mission():
-    return (
-        "name = Pedigree\n"
-        "type = normal\n"
-        "num_levels = 1\n"
-        "level01.rl2\n"
-        "num_secrets = 0\n"
-    ).encode("ascii")
+def mission(levels):
+    head = ("name = Pedigree\n"
+            "type = normal\n"
+            f"num_levels = {len(levels)}\n")
+    return (head + "".join(f"{n}\n" for n in levels) + "num_secrets = 0\n").encode("ascii")
 
 
 def fonts(pal6, glyphs):
@@ -67,7 +64,8 @@ def build(out_dir):
     wl = walls.Walls(os.path.join(DATA, "walls"), pal6, pig)
     ham.textures = wl.textures
     door_tex = [wl.add(pig, f"door{i:02d}", f) for i, f in enumerate(doors.frames(pal6))]
-    ham.models = [model.player_ship(), model.drone(), model.reactor(), model.reactor_wreck()]
+    ham.models = [model.player_ship(), model.drone(), model.reactor(), model.reactor_wreck(),
+                  model.wasp(), model.brute()]
     ham.dead_models = {2: 3}
     ham.gauges = gauges.add(pig, pal6)
     combat.build(pig, pal6, ham)
@@ -81,8 +79,10 @@ def build(out_dir):
     ham.sounds = [(n, n) for n in table]
     files.append(("descent2.ham", ham.build()))
     files.append(("groupa.pig", pig.build()))
+    level_files = []
     for lname in sorted(os.listdir(os.path.join(DATA, "levels"))):
         if lname.endswith(".txt"):
+            level_files.append(lname[:-4] + ".rl2")
             with open(os.path.join(DATA, "levels", lname)) as f:
                 lv = level.Level(f.read(), wl, ham.powerup_vclips)
             files.append((lname[:-4] + ".rl2", lv.build()))
@@ -91,7 +91,7 @@ def build(out_dir):
         s22.add(name, sounds.to_u8(x))
         s11.add(name, sounds.to_u8(x, rate=sounds.RATE // 2))
     files += [("descent2.s22", s22.build()), ("descent2.s11", s11.build())]
-    files.append(("pedigree.mn2", mission()))
+    files.append(("pedigree.mn2", mission(level_files)))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "pedigree.hog")
     blob = hog.build_hog(files)

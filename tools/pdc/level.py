@@ -11,7 +11,7 @@ characters; every character that is not a space or '.' is an open cube,
 
 Upper case is the same with a lamp in the ceiling. '@' is the start: a
 metal cube, facing up the page. Markers sit in a cube made like its
-neighbours: '*' a drone, '&' the reactor, '+' a shield boost, '%' an
+neighbours: '*' a drone, '^' a wasp, '#' a brute, '&' the reactor, '+' a shield boost, '%' an
 energy boost, '!' four Impact missiles. '=' is a metal cube with a
 sliding door on each open side (doors close again by themselves); 'L'
 is the same with locked doors that open when the reactor is destroyed.
@@ -275,19 +275,37 @@ class Level:
         o += struct.pack("<ii", 0, -1)                  # subobj flags, no override
         return bytes(o)
 
+    def facing_start(self, c):
+        """Orientation (r, u, f) turning a robot level toward the start, on
+        the nearest of the four flat directions, so it meets you face on."""
+        dx, dz = self.start[0] - c[0], self.start[2] - c[2]
+        if abs(dx) > abs(dz):
+            f = (1 if dx > 0 else -1, 0, 0)
+        else:
+            f = (0, 0, 1 if dz > 0 else -1)
+        u = (0, 1, 0)
+        r = (u[1] * f[2] - u[2] * f[1], u[2] * f[0] - u[0] * f[2], u[0] * f[1] - u[1] * f[0])
+        return vec(r) + vec(u) + vec(f)
+
+    # marker: (robot id, model, size, shields, mass, drag)
+    ROBOTS = {"*": (0, 1, 3.6, 16.0, 4.0, 0.5),
+              "^": (1, 4, 2.8, 7.0, 1.5, 0.35),
+              "#": (2, 5, 5.5, 60.0, 12.0, 0.8)}
+
     def robot(self, c):
+        rid, model_num, size, shields, mass, drag = self.ROBOTS[self.cells[c]]
         pos = tuple((a + 0.5) * CELL for a in c)
-        o = bytearray(struct.pack("<BBBBBBH", 2, 0, 1, 1, 1, 0, self.segnum[c]))
-        o += vec(pos) + vec((1, 0, 0)) + vec((0, 1, 0)) + vec((0, 0, 1))
-        o += struct.pack("<ii", fx(3.6), fx(16.0)) + vec(pos)
+        o = bytearray(struct.pack("<BBBBBBH", 2, rid, 1, 1, 1, 0, self.segnum[c]))
+        o += vec(pos) + self.facing_start(c)
+        o += struct.pack("<ii", fx(size), fx(shields)) + vec(pos)
         o += struct.pack("<BBB", 0, 0, 0)
         o += vec((0, 0, 0)) + vec((0, 0, 0))
-        o += struct.pack("<iii", fx(4.0), fx(0.5), 0)
+        o += struct.pack("<iii", fx(mass), fx(drag), 0)
         o += vec((0, 0, 0)) + vec((0, 0, 0))
         o += struct.pack("<hh", 0, 0)
         o += struct.pack("<B", 0x81) + bytes(11)                 # AIB_NORMAL
         o += struct.pack("<hhhh", self.segnum[c], -1, 0, 0)      # hide segment, path
-        o += struct.pack("<i", 1) + bytes(60)                    # model 1, the drone
+        o += struct.pack("<i", model_num) + bytes(60)
         o += struct.pack("<ii", 0, -1)
         return bytes(o)
 
@@ -315,7 +333,7 @@ class Level:
 
     def game(self, base):
         """Game data, with file offsets counted from `base`."""
-        objects = [self.player()] + [self.robot(c) for c in self.order if self.cells[c] == "*"]
+        objects = [self.player()] + [self.robot(c) for c in self.order if self.cells[c] in self.ROBOTS]
         objects += [self.reactor(c) for c in self.order if self.cells[c] == "&"]
         objects += [self.powerup(c, self.POWERUPS[self.cells[c]], self.powerup_vclips[self.cells[c]])
                     for c in self.order if self.cells[c] in self.POWERUPS]

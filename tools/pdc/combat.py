@@ -40,6 +40,8 @@ W_DRONE = 5
 W_IMPACT = 8
 W_FLARE = 9
 W_REACTOR = 6
+W_WASP = 10
+W_BRUTE = 24
 
 NONE8 = 0xFF
 
@@ -92,8 +94,9 @@ def robot_record(r):
         out += struct.pack("<3i", *(fx(c) for c in g))
     out += bytes(8)                                             # gun submodels
     out += struct.pack("<hhhh", r["exp1"], r["exp1_sound"], r["exp2"], r["exp2_sound"])
+    cid, ccount, cprob = r.get("contains", (0, 0, 0))     # power-up it may drop
     out += struct.pack("<BBBBBbBb", r["weapon"], NONE8, len(r["guns"]),
-                       0, 0, 0, 0, 0)        # contains id/count/prob/type, kamikaze
+                       cid, ccount, cprob, 7 if ccount else 0, 0)
     out += struct.pack("<hbb", r["score"], 0, 0)
     out += struct.pack("<iiii", fx(r["light"]), fx(r["strength"]), fx(r["mass"]), fx(r["drag"]))
     for key in ("fov", "firing_wait", "firing_wait", "turn_time", "max_speed", "circle"):
@@ -149,6 +152,32 @@ DRONE = dict(
     rapidfire=[0, 0, 1, 1, 2], evade=[0, 1, 2, 3, 4],
     behavior=0x81, aim=200,                  # AIB_NORMAL; aim 255 is perfect
 )
+
+
+WASP = dict(DRONE,
+    model=4, guns=[(0.0, 0.0, 2.9)], weapon=W_WASP, score=120, light=0.3,
+    strength=7.0, mass=1.5, drag=0.35,
+    fov=[0.0] * NDL,                         # sees 90 degrees off its nose
+    firing_wait=[1.2, 0.9, 0.7, 0.55, 0.45],
+    turn_time=[0.6, 0.5, 0.4, 0.35, 0.3],
+    max_speed=[40, 48, 56, 64, 72],
+    circle=[25, 22, 18, 15, 12],
+    rapidfire=[1, 2, 2, 3, 3], evade=[2, 3, 4, 5, 6], aim=170,
+)
+
+BRUTE = dict(DRONE,
+    model=5, guns=[(-4.4, -0.6, 2.6), (4.4, -0.6, 2.6)], weapon=W_BRUTE, score=400,
+    light=0.6, strength=60.0, mass=12.0, drag=0.8,
+    fov=[0.5] * NDL,
+    firing_wait=[3.0, 2.5, 2.0, 1.7, 1.4],
+    turn_time=[2.4, 2.0, 1.7, 1.4, 1.2],
+    max_speed=[12, 14, 17, 20, 23],
+    circle=[50, 45, 40, 35, 30],
+    rapidfire=[0, 0, 0, 1, 1], evade=[0, 0, 1, 1, 2], aim=230,
+    contains=(2, 1, 8),                      # half the time, a shield boost
+)
+
+ROBOTS = [DRONE, WASP, BRUTE]
 
 
 def build(pig, pal6, ham):
@@ -209,9 +238,21 @@ def build(pig, pal6, ham):
                         strength=[4, 5, 6, 8, 10], speed=[45, 55, 65, 75, 85],
                         lifetime=5.0, light=0.8, flash_size=2.0)
     w[W_REACTOR] = weapon_record(reactor_shot)
+    sting = dict(bitmap=shot("bwasp", 10, (1, 1, 0.8), (0.7, 1.0, 0.2)), blob=0.7,
+                 flash_vclip=V_PULSE_FLASH, flash_sound=SND.S_DRONE_FIRE,
+                 strength=[1.5, 2, 2.5, 3, 3.5], speed=[80, 90, 100, 110, 120],
+                 lifetime=3.0, light=0.4, flash_size=1.0)
+    heavy = dict(bitmap=shot("bbrute", 16, (1, 0.9, 1), (0.75, 0.2, 1.0)), blob=2.0,
+                 flash_vclip=V_DRONE_FLASH, flash_sound=SND.S_MISSILE,
+                 strength=[8, 10, 12, 14, 16], speed=[35, 40, 45, 50, 55],
+                 lifetime=6.0, light=1.0, flash_size=2.4, impact=5.0, damage_radius=10.0,
+                 robot_hit_vclip=V_SMALL_EXPL, wall_hit_vclip=V_SMALL_EXPL,
+                 wall_hit_sound=SND.S_EXPL_SMALL)
+    w[W_WASP] = weapon_record(sting)
+    w[W_BRUTE] = weapon_record(heavy)
     ham.weapons = w
 
-    ham.robots = [robot_record(DRONE)]
+    ham.robots = [robot_record(r) for r in ROBOTS]
     p = [powerup_record(V_POD, sound=SND.S_PICKUP)] * N_POWERUPS
     p[1] = powerup_record(V_POD_ENERGY, sound=SND.S_PICKUP)       # energy
     p[2] = powerup_record(V_POD_SHIELD, sound=SND.S_PICKUP)       # shield boost
