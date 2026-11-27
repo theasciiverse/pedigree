@@ -1,0 +1,174 @@
+"""What fights: animations (vclips), weapons, robots and pick-ups, as the
+HAM records the engine reads (vclip.h, weapon.cpp, robot.cpp,
+powerup.cpp), with sprites from sprites.py.
+
+Weapon and animation slot numbers are fixed by the engine: weapon 0 is
+the player's first gun, 8 the first missile, 9 the flare, 5 our drone's
+shot; animation 2 is the small explosion, 61 the warp-in, and so on.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+import struct
+
+from . import sprites as S
+from .model import fx
+
+N_VCLIPS = 100
+N_WEAPONS = 36
+N_POWERUPS = 50
+NDL = 5
+
+# Animation slots.
+V_PLAYER_HIT = 1
+V_SMALL_EXPL = 2
+V_BIG_EXPL = 3
+V_PULSE_FLASH = 11
+V_DRONE_FLASH = 12
+V_SPARK = 13
+V_POD = 20
+V_BIG_PLAYER_EXPL = 58
+V_APPEAR = 61
+V_POWERUP_GONE = 62
+
+# Weapon slots.
+W_PULSE = 0
+W_DRONE = 5
+W_IMPACT = 8
+W_FLARE = 9
+
+NONE8 = 0xFF
+
+
+def vclip_record(frames, play_time, light=0.0, flags=0):
+    n = len(frames)
+    padded = list(frames) + [0] * (30 - n)
+    return struct.pack("<iiiB3xBx30Hi", fx(play_time), n, fx(play_time / n),
+                       flags, NONE8, *padded, fx(light))
+
+
+def weapon_record(w):
+    g = dict(render=1, persistent=0, model=NONE8, model_inner=NONE8,
+             flash_vclip=NONE8, robot_hit_vclip=V_SPARK, wall_hit_vclip=V_SPARK,
+             fire_count=1, ammo_usage=0, weapon_vclip=NONE8, destroyable=0,
+             matter=0, bounce=0, homing=0, speedvar=128, flags=0, flash=0,
+             afterburner_size=0, children=NONE8, energy=0.0, fire_wait=0.25,
+             bitmap=0, blob=1.0, flash_size=1.0, impact=2.0, strength=5.0,
+             speed=100.0, mass=0.2, drag=0.0, thrust=0.0, po_len=10.0, light=0.0,
+             lifetime=3.0, damage_radius=0.0)
+    g.update(w)
+
+    def per_dl(v):
+        return v if isinstance(v, (list, tuple)) else [v] * NDL
+
+    out = struct.pack("<BBBxBx", g["render"], g["persistent"], g["model"], g["model_inner"])
+    out += struct.pack("<BBBx", g["flash_vclip"], g["robot_hit_vclip"], NONE8)   # flash sound
+    out += struct.pack("<Bb", g["wall_hit_vclip"], g["fire_count"])
+    out += struct.pack("<Bx", NONE8)                                            # robot hit sound
+    out += struct.pack("<bB", g["ammo_usage"], g["weapon_vclip"])
+    out += struct.pack("<Bx", NONE8)                                            # wall hit sound
+    out += struct.pack("<bBBbBBbbB", g["destroyable"], g["matter"], g["bounce"], g["homing"],
+                       g["speedvar"], g["flags"], g["flash"], g["afterburner_size"], g["children"])
+    out += struct.pack("<iiiH", fx(g["energy"]), fx(g["fire_wait"]), fx(1.0), g["bitmap"])
+    out += struct.pack("<iii", fx(g["blob"]), fx(g["flash_size"]), fx(g["impact"]))
+    out += struct.pack("<5i", *(fx(v) for v in per_dl(g["strength"])))
+    out += struct.pack("<5i", *(fx(v) for v in per_dl(g["speed"])))
+    out += struct.pack("<7i", fx(g["mass"]), fx(g["drag"]), fx(g["thrust"]), fx(g["po_len"]),
+                       fx(g["light"]), fx(g["lifetime"]), fx(g["damage_radius"]))
+    out += struct.pack("<HH", 0, 0)                                             # pictures
+    assert len(out) == 125, len(out)
+    return out
+
+
+def robot_record(r):
+    out = struct.pack("<i", r["model"])
+    guns = list(r["guns"]) + [(0, 0, 0)] * (8 - len(r["guns"]))
+    for g in guns:
+        out += struct.pack("<3i", *(fx(c) for c in g))
+    out += bytes(8)                                             # gun submodels
+    out += struct.pack("<hhhh", r["exp1"], -1, r["exp2"], -1)   # vclips, no sounds
+    out += struct.pack("<BBBBBbBb", r["weapon"], NONE8, len(r["guns"]),
+                       0, 0, 0, 0, 0)        # contains id/count/prob/type, kamikaze
+    out += struct.pack("<hbb", r["score"], 0, 0)
+    out += struct.pack("<iiii", fx(r["light"]), fx(r["strength"]), fx(r["mass"]), fx(r["drag"]))
+    for key in ("fov", "firing_wait", "firing_wait", "turn_time", "max_speed", "circle"):
+        out += struct.pack("<5i", *(fx(v) for v in r[key]))
+    out += struct.pack("<5b", *r["rapidfire"]) + struct.pack("<5b", *r["evade"])
+    out += struct.pack("<bb", 0, r.get("attack", 0))           # cloak, attack type
+    out += bytes([NONE8] * 4)                                   # see/attack/claw/taunt sounds
+    out += bytes(8)                                             # boss .. death roll
+    out += struct.pack("<B3x", 0)                               # flags
+    out += struct.pack("<BBBB", NONE8, 0, r["behavior"], r["aim"])
+    out += bytes(9 * 5 * 4)                                     # no joint animation
+    out += struct.pack("<I", 0xABCD)
+    return out
+
+
+def powerup_record(vclip, size=3.0, light=0.3):
+    return struct.pack("<B3xB3xii", vclip, NONE8, fx(size), fx(light))
+
+
+DRONE = dict(
+    model=1, guns=[(0.0, -0.3, 3.4)], exp1=V_SMALL_EXPL, exp2=V_BIG_EXPL,
+    weapon=W_DRONE, score=150, light=0.4, strength=16.0, mass=4.0, drag=0.5,
+    fov=[0.3] * NDL,                         # cosine: sees about 72 degrees off its nose
+    firing_wait=[2.4, 1.8, 1.4, 1.1, 0.8],
+    turn_time=[1.2, 1.0, 0.8, 0.6, 0.5],
+    max_speed=[22, 28, 34, 40, 46],
+    circle=[40, 35, 30, 25, 20],
+    rapidfire=[0, 0, 1, 1, 2], evade=[0, 1, 2, 3, 4],
+    behavior=0x81, aim=200,                  # AIB_NORMAL; aim 255 is perfect
+)
+
+
+def build(pig, pal6, ham):
+    """Fill ham.vclips, ham.weapons, ham.robots, ham.powerups."""
+    def frames(name, imgs):
+        return [pig.add(f"{name}{i:02d}", S.to_idx(a, pal6), flags=1) for i, a in enumerate(imgs)]
+
+    small = frames("exps", S.explosion(32, 8, seed=3))
+    big = frames("expb", S.explosion(48, 10, seed=7))
+    hit = frames("hitp", S.explosion(24, 5, seed=5, hot=(1, 1, 1), mid=(0.6, 0.8, 1.0),
+                                     smoke=(0.3, 0.35, 0.5)))
+    spark = frames("sprk", S.explosion(16, 4, seed=9, hot=(1, 1, 0.8), mid=(1, 0.8, 0.3)))
+    pflash = frames("flp", S.flash(16, 3, (0.3, 1.0, 0.6)))
+    dflash = frames("fld", S.flash(16, 3, (1.0, 0.3, 0.2)))
+    appear = frames("warp", S.sparkle(32, 10))
+    podf = frames("pod", S.pod(16, 8))
+
+    v = [vclip_record(small, 0.8, light=0.8)] * N_VCLIPS
+    v[V_PLAYER_HIT] = vclip_record(hit, 0.4, light=0.4)
+    v[V_BIG_EXPL] = vclip_record(big, 1.2, light=1.2)
+    v[V_PULSE_FLASH] = vclip_record(pflash, 0.15, light=0.5)
+    v[V_DRONE_FLASH] = vclip_record(dflash, 0.15, light=0.5)
+    v[V_SPARK] = vclip_record(spark, 0.3, light=0.6)
+    v[V_POD] = vclip_record(podf, 1.0, light=0.4)
+    v[V_BIG_PLAYER_EXPL] = vclip_record(big, 1.6, light=1.5)
+    v[V_APPEAR] = vclip_record(appear, 1.0, light=0.8)
+    v[V_POWERUP_GONE] = vclip_record(spark, 0.3, light=0.4)
+    ham.vclips = v
+
+    def shot(name, n, core, rim):
+        return pig.add(name, S.to_idx(S.glow(n, core, rim), pal6), flags=1)
+
+    pulse = dict(bitmap=shot("bpulse", 12, (1, 1, 1), (0.2, 1.0, 0.5)), blob=0.9,
+                 flash_vclip=V_PULSE_FLASH, energy=0.5, fire_wait=0.22, strength=4.0,
+                 speed=140.0, lifetime=2.5, light=0.6, flash_size=1.4)
+    drone = dict(bitmap=shot("bdrone", 12, (1, 1, 0.8), (1.0, 0.25, 0.15)), blob=1.1,
+                 flash_vclip=V_DRONE_FLASH, strength=[3, 4, 5, 6, 7],
+                 speed=[50, 60, 70, 80, 90], lifetime=4.0, light=0.5, flash_size=1.4)
+    impact = dict(bitmap=shot("bimpact", 16, (1, 1, 0.7), (1.0, 0.55, 0.1)), blob=1.4,
+                  flash_vclip=V_PULSE_FLASH, matter=1, destroyable=1, ammo_usage=1,
+                  fire_wait=0.6, strength=30.0, speed=90.0, lifetime=5.0, light=1.0,
+                  damage_radius=18.0, impact=6.0, robot_hit_vclip=V_SMALL_EXPL,
+                  wall_hit_vclip=V_SMALL_EXPL)
+    flare = dict(bitmap=shot("bflare", 12, (1, 1, 1), (1.0, 0.9, 0.5)), blob=1.0,
+                 fire_wait=0.5, energy=1.0, strength=1.0, speed=60.0, lifetime=12.0,
+                 light=2.0, persistent=0)
+    w = [weapon_record(pulse)] * N_WEAPONS
+    w[W_DRONE] = weapon_record(drone)
+    w[W_IMPACT] = weapon_record(impact)
+    w[W_FLARE] = weapon_record(flare)
+    ham.weapons = w
+
+    ham.robots = [robot_record(DRONE)]
+    ham.powerups = [powerup_record(V_POD)] * N_POWERUPS

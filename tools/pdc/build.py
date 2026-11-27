@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 
-from . import art, font, gauges, hog, level, model, palette as P, pcx, tables, text, walls
+from . import art, combat, font, gauges, hog, level, model, palette as P, pcx, tables, text, walls
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
@@ -66,8 +66,13 @@ def build(out_dir):
     ham = tables.Ham()
     wl = walls.Walls(os.path.join(DATA, "walls"), pal6, pig)
     ham.textures = wl.textures
-    ham.models = [model.player_ship()]
+    ham.models = [model.player_ship(), model.drone()]
     ham.gauges = gauges.add(pig, pal6)
+    combat.build(pig, pal6, ham)
+    ham.player_ship["expl_vclip"] = combat.V_BIG_PLAYER_EXPL
+    ham.player_ship["gun_points"] = [
+        (-2.0, -0.3, 2.5), (2.0, -0.3, 2.5), (-1.2, -0.6, 2.5), (1.2, -0.6, 2.5),
+        (-1.5, -0.8, 1.5), (1.5, -0.8, 1.5), (0.0, -0.5, 3.0), (0.0, -0.9, -1.5)]
     ham.player_ship["model"] = 0
     files.append(("descent2.ham", ham.build()))
     files.append(("groupa.pig", pig.build()))

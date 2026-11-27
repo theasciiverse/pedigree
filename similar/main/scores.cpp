@@ -60,6 +60,13 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "d_zip.h"
 #include "serial.h"
 
+/* Pedigree: our digits are all one width; glyph 132 is the slider's end. */
+#if DXX_USE_TERM
+#define DXX_WIDE_ONE	'1'
+#else
+#define DXX_WIDE_ONE	'\x84'
+#endif
+
 #define SCORES_FILENAME 	"descent.hi"
 #define COOL_MESSAGE_LEN 	50
 namespace dcx {
@@ -159,6 +166,12 @@ static auto build_builtin_placeholder_scores() ->
 	all_scores
 #endif
 {
+	/* Pedigree: the table starts with pilots of our own. */
+#if DXX_USE_TERM
+#define DXX_SCORE_NAME(OURS, THEIRS)	OURS
+#else
+#define DXX_SCORE_NAME(OURS, THEIRS)	THEIRS
+#endif
 	static constexpr all_scores builtin_scores{
 		.cool_saying =
 #ifdef DXX_USE_BUILTIN_ENGLISH_TEXT_STRINGS
@@ -168,7 +181,7 @@ static auto build_builtin_placeholder_scores() ->
 #endif
 		.stats = {{
 			{
-				.name = {{"Parallax"}},
+				.name = {{DXX_SCORE_NAME("Ember", "Parallax")}},
 				.score = 10000,
 				.starting_level = 0,
 				.ending_level = 0,
@@ -178,7 +191,7 @@ static auto build_builtin_placeholder_scores() ->
 				.seconds = 0,
 			},
 			{
-				.name = {{"Matt"}},
+				.name = {{DXX_SCORE_NAME("Quill", "Matt")}},
 				.score = 9000,
 				.starting_level = 0,
 				.ending_level = 0,
@@ -188,7 +201,7 @@ static auto build_builtin_placeholder_scores() ->
 				.seconds = 0,
 			},
 			{
-				.name = {{"Mike"}},
+				.name = {{DXX_SCORE_NAME("Rook", "Mike")}},
 				.score = 8000,
 				.starting_level = 0,
 				.ending_level = 0,
@@ -198,7 +211,7 @@ static auto build_builtin_placeholder_scores() ->
 				.seconds = 0,
 			},
 			{
-				.name = {{"Adam"}},
+				.name = {{DXX_SCORE_NAME("Sable", "Adam")}},
 				.score = 7000,
 				.starting_level = 0,
 				.ending_level = 0,
@@ -208,7 +221,7 @@ static auto build_builtin_placeholder_scores() ->
 				.seconds = 0,
 			},
 			{
-				.name = {{"Mark"}},
+				.name = {{DXX_SCORE_NAME("Tarn", "Mark")}},
 				.score = 6000,
 				.starting_level = 0,
 				.ending_level = 0,
@@ -218,7 +231,7 @@ static auto build_builtin_placeholder_scores() ->
 				.seconds = 0,
 			},
 			{
-				.name = {{"Jasen"}},
+				.name = {{DXX_SCORE_NAME("Wren", "Jasen")}},
 				.score = 5000,
 				.starting_level = 0,
 				.ending_level = 0,
@@ -228,7 +241,7 @@ static auto build_builtin_placeholder_scores() ->
 				.seconds = 0,
 			},
 			{
-				.name = {{"Samir"}},
+				.name = {{DXX_SCORE_NAME("Cinder", "Samir")}},
 				.score = 4000,
 				.starting_level = 0,
 				.ending_level = 0,
@@ -238,7 +251,7 @@ static auto build_builtin_placeholder_scores() ->
 				.seconds = 0,
 			},
 			{
-				.name = {{"Doug"}},
+				.name = {{DXX_SCORE_NAME("Flint", "Doug")}},
 				.score = 3000,
 				.starting_level = 0,
 				.ending_level = 0,
@@ -248,7 +261,7 @@ static auto build_builtin_placeholder_scores() ->
 				.seconds = 0,
 			},
 			{
-				.name = {{"Dan"}},
+				.name = {{DXX_SCORE_NAME("Moth", "Dan")}},
 				.score = 2000,
 				.starting_level = 0,
 				.ending_level = 0,
@@ -258,7 +271,7 @@ static auto build_builtin_placeholder_scores() ->
 				.seconds = 0,
 			},
 			{
-				.name = {{"Jason"}},
+				.name = {{DXX_SCORE_NAME("Vesper", "Jason")}},
 				.score = 1000,
 				.starting_level = 0,
 				.ending_level = 0,
@@ -577,7 +590,7 @@ void scores_menu_items::prepare_row(row &r, const stats_info &stats, std::ostrin
 		const auto be = buffer.end();
 		auto ri = r.score.begin();
 		if (buffer.size() < r.score.size() - 1)
-			ri = std::replace_copy(bb, be, ri, '1', '\x84');
+			ri = std::replace_copy(bb, be, ri, '1', DXX_WIDE_ONE);
 		*ri = 0;
 	}
 	{
@@ -590,7 +603,7 @@ void scores_menu_items::prepare_row(row &r, const stats_info &stats, std::ostrin
 			const auto secret_end = (ending_level < 0) ? (ending_level = -ending_level, "S") : "";
 			auto levels_length = std::snprintf(r.levels.data(), r.levels.size(), "%s%d-%s%d", secret_start, starting_level, secret_end, ending_level);
 			auto lb = r.levels.begin();
-			std::replace(lb, std::next(lb, levels_length), '1', '\x84');
+			std::replace(lb, std::next(lb, levels_length), '1', DXX_WIDE_ONE);
 		}
 	}
 	{
@@ -598,7 +611,7 @@ void scores_menu_items::prepare_row(row &r, const stats_info &stats, std::ostrin
 		const auto &&d2 = std::div(d1.rem, 60);
 		auto time_length = std::snprintf(r.time_played.data(), r.time_played.size(), "%d:%02d:%02d", d1.quot, d2.quot, d2.rem);
 		auto tb = r.time_played.begin();
-		std::replace(tb, std::next(tb, time_length), '1', '\x84');
+		std::replace(tb, std::next(tb, time_length), '1', DXX_WIDE_ONE);
 	}
 }
 
@@ -606,7 +619,7 @@ void scores_menu_items::prepare_row(numbered_row &r, const stats_info &stats, st
 {
 	std::snprintf(r.line_number.data(), r.line_number.size(), "%u.", idx);
 	auto b = r.line_number.begin();
-	std::replace(b, std::next(b, 2), '1', '\x84');
+	std::replace(b, std::next(b, 2), '1', DXX_WIDE_ONE);
 	prepare_row(r, stats, oss);
 }
 

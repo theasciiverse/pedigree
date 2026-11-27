@@ -123,3 +123,35 @@ def player_ship():
             colour = (0.3, 0.33, 0.4)
         faces.append((f, colour))
     return Model(pts, faces)
+
+
+def drone():
+    """Our first robot: a squat diamond with a glowing eye. Forward is +z."""
+    pts = [
+        (0.0, 0.0, 3.6),        # nose (the gun)
+        (0.0, 0.0, -2.6),       # tail
+        (-3.0, 0.0, 0.0),       # left
+        (3.0, 0.0, 0.0),        # right
+        (0.0, 2.2, 0.3),        # top
+        (0.0, -2.2, 0.3),       # bottom
+        (-1.6, 1.2, -1.8),      # back fins
+        (1.6, 1.2, -1.8),
+        (-1.6, -1.2, -1.8),
+        (1.6, -1.2, -1.8),
+    ]
+    p = np.asarray(pts)
+    faces = []
+    for f in hull_faces(pts):
+        q = p[list(f)]
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        n /= np.linalg.norm(n)
+        if 0 in f and n[2] > 0.3:
+            colour = (1.0, 0.85, 0.2) if n[1] > 0 else (0.9, 0.35, 0.1)   # the eye
+        elif n[1] > 0.2:
+            colour = (0.75, 0.2, 0.15)
+        elif n[1] < -0.2:
+            colour = (0.35, 0.1, 0.1)
+        else:
+            colour = (0.55, 0.15, 0.12)
+        faces.append((f, colour))
+    return Model(pts, faces)

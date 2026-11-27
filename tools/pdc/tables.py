@@ -39,6 +39,10 @@ class Ham:
                                 gun_points=[(0, 0, 0)] * N_PLAYER_GUNS)
         self.models = []            # model.Model
         self.gauges = ([], [])      # low and high resolution bitmap indices
+        self.vclips = []            # packed records (combat.py)
+        self.weapons = []
+        self.robots = []
+        self.powerups = []
         self.first_multi_bitmap = 0
         self.marker_model = -1
 
@@ -49,13 +53,13 @@ class Ham:
         out += b"".join(ti for _, ti in self.textures)
         out += i32(len(self.sounds))
         out += bytes(s for s, _ in self.sounds) + bytes(a for _, a in self.sounds)
-        out += i32(0)               # vclips
+        out += i32(len(self.vclips)) + b"".join(self.vclips)
         out += i32(0)               # effect clips
         out += i32(0)               # wall animations
-        out += i32(0)               # robot types
+        out += i32(len(self.robots)) + b"".join(self.robots)
         out += i32(0)               # robot joints
-        out += i32(0)               # weapon types
-        out += i32(0)               # power-up types
+        out += i32(len(self.weapons)) + b"".join(self.weapons)
+        out += i32(len(self.powerups)) + b"".join(self.powerups)
         out += i32(len(self.models))  # polygon models
         datas = [m.data() for m in self.models]
         for m, d in zip(self.models, datas):

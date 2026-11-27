@@ -31,6 +31,8 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     src_dir = argv[0]
     for name, src in entries():
+        if src == "ours":
+            continue
         im = Image.open(os.path.join(src_dir, src)).convert("RGBA")
         im = im.resize((64, 64), Image.LANCZOS)
         im.save(os.path.join(WALLS, name + ".png"))

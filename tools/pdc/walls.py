@@ -51,7 +51,7 @@ class Walls:
             overlay = kind == "overlay"
             flags = BM_FLAG_TRANSPARENT if (idx == P.TRANSPARENT).any() else 0
             bi = pig.add(name, idx, flags=flags)
-            light = self.LAMP_LIGHT if name.startswith("lamp") else 0.0
+            light = self.LAMP_LIGHT if name.startswith(("lamp", "exit")) else 0.0
             self.names.append(name)
             self.textures.append((bi, tmap_info(light=light)))
 

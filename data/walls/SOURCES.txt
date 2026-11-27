@@ -11,3 +11,5 @@ panel    metl087.png  base: light metal panel
 tread    ceil014.png  base: tread plate
 lamp1    ceil008.png  overlay: round warm lamp
 lamp2    ceil025.png  overlay: round white lamp
+# Ours, drawn by code (no source file):
+exitfld  ours         base: the exit field

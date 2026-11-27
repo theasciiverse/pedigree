@@ -66,6 +66,13 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "d_levelstate.h"
 #include <utility>
 
+/* Pedigree: our digits are all one width; glyph 132 is the slider's end. */
+#if DXX_USE_TERM
+#define DXX_WIDE_ONE	'1'
+#else
+#define DXX_WIDE_ONE	'\x84'
+#endif
+
 using std::min;
 
 namespace {
@@ -1362,7 +1369,7 @@ static void hud_show_afterburner(grs_canvas &canvas, const player_info &player_i
 }
 
 //convert '1' characters to special wide ones
-#define convert_1s(s) do {char *p=s; while ((p=strchr(p,'1')) != NULL) *p=132;} while(0)
+#define convert_1s(s) do {char *p=s; while ((p=strchr(p,'1')) != NULL) *p=DXX_WIDE_ONE;} while(0)
 #endif
 
 [[nodiscard]]
@@ -1429,7 +1436,7 @@ static void show_bomb_count(grs_canvas &canvas, const player_info &player_info, 
 	char txt[5];
 	snprintf(txt, sizeof(txt), "B:%02d", count);
 	//convert to wide '1'
-	std::replace(&txt[2], &txt[4], '1', '\x84');
+	std::replace(&txt[2], &txt[4], '1', DXX_WIDE_ONE);
 
 	const auto &&[w, h] = gr_get_string_size(*canvas.cv_font, txt);
 	gr_string(canvas, *canvas.cv_font, right_align ? x - w : x, y, txt, w, h);

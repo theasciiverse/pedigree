@@ -242,12 +242,23 @@ constexpr struct player_config::KeySettings DefaultKeySettings{
 		KEY_Q, KEY_PAD7,
 		// Bank right
 		KEY_E, KEY_PAD9,
+#if DXX_USE_TERM
+		/* Pedigree: a plain terminal never reports Ctrl on its own, so the
+		 * guns are on Space (and Ctrl where the terminal does report it). */
+		// Fire primary
+		KEY_SPACEBAR, KEY_LCTRL,
+		// Fire secondary
+		KEY_F, KEY_ENTER,
+		// Fire flare
+		KEY_G, 0xff,
+#else
 		// Fire primary
 		KEY_LCTRL, KEY_RCTRL,
 		// Fire secondary
 		KEY_SPACEBAR, 0xff,
 		// Fire flare
 		KEY_F, 0xff,
+#endif
 		// Accelerate
 		KEY_W, 0xff,
 		// Reverse

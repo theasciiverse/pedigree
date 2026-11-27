@@ -121,13 +121,29 @@ The engine looks for `pedigree.hog` and the built-in campaign
   (version 8 mine, game data version 31): stacked layers of characters,
   one 20-unit cube per character, its letter the wall set (`g b u r o m`,
   upper case adds a ceiling lamp), `@` the start facing up the page.
-  Static light is computed per corner from the lamps. No doors, robots,
-  reactor or exit yet.
+  Static light is computed per corner from the lamps. `*` is a drone,
+  `X` is past the exit: the side into it is a glowing illusion wall with
+  an exit trigger. No doors, reactor or pick-ups in levels yet.
+- `sprites.py`, `combat.py`: what fights, all drawn by code: shots,
+  muzzle flashes, explosions, the warp-in, a pick-up glow (animation
+  slots fixed by the engine: 2 small explosion, 61 warp-in, ...);
+  weapons in the engine's slots (0 the Pulse gun, 5 the drone's shot,
+  8 the Impact missile, 9 the flare; the rest copy the Pulse gun); the
+  drone robot (model 1, AIB_NORMAL); every pick-up type shows the glow.
 
 First flight 2026-11-27: `level01.txt` ("First Light", 54 cubes, a metal
 start room, rock tunnels, a shaft up to a cavern) loads, renders and
-flies; walls stop the ship. Keys are the engine's defaults: W/S thrust,
-A/D slide, arrows turn, Q/E bank, C/X slide up/down.
+flies; walls stop the ship. Same day: six drones that hunt and shoot
+back, the Pulse gun and Impact missiles, and the exit in the top of the
+dome; leaving ends the mission on the score table. Keys: W/S thrust, A/D
+slide, arrows turn, Q/E bank, C/X slide up/down; the term build puts
+the guns on Space (and Ctrl where the terminal reports it), missiles on
+F or Enter, flares on G (kconfig.cpp), because a plain terminal never
+reports Ctrl alone. Pilots made before that keep their saved keys.
+Without key releases a tap counts as held about half a second, so
+reloads shorter than that fire twice per tap (missiles reload in 0.6 s).
+The score table starts with our own pilots, and our digit 1 is as wide
+as the others (glyph 132, the original's wide 1, is our slider end).
 
 Parallax's own compiler (`bmread.cpp`, editor builds only) reads
 BITMAPS.TBL and writes a PIG but no longer a HAM, so we write both
