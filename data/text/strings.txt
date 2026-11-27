@@ -1,0 +1,649 @@
+0	TXT_NEW_GAME	New game
+1	TXT_VIEW_SCORES	High scores
+2	TXT_QUIT	Quit
+3	TXT_CANNOT_SET_SCREEN	Could not set up the screen for the game
+4	TXT_NO_JOYSTICK	No game controller found
+5	TXT_REQUIRES_VGA	This game needs a graphics display it cannot find.
+6	-	(unused)
+7	-	(unused)
+8	TXT_SOUND_DISABLED	Sound is off.
+9	TXT_CANT_INIT_GFX	Graphics could not start (error %d)
+10	TXT_EXTRA_LIFE	EXTRA SHIP!
+11	TXT_COPYRIGHT	Pedigree, an Asciiverse game
+12	TXT_BLUE	Blue
+13	TXT_RED	Red
+14	TXT_YELLOW	Gold
+15	TXT_ACCESS_DENIED	key required
+16	TXT_ACCESS_GRANTED	key acquired
+17	TXT_BOOSTED_TO	raised to
+18	TXT_ENERGY	Energy
+19	TXT_SHIELD	Shields
+20	TXT_LASER	Pulse gun level
+21	TXT_MAXED_OUT	%s cannot go any higher!
+22	TXT_QUAD_LASERS	Quad Pulse
+23	TXT_ALREADY_HAVE	You already carry
+24	TXT_VULCAN_AMMO	Rotary ammo
+25	TXT_VULCAN_ROUNDS	rotary rounds
+26	TXT_ALREADY_ARE	You are still
+27	TXT_CLOAKED	Cloaked
+28	TXT_CLOAKING_DEVICE	Cloaking field
+29	TXT_INVULNERABLE	Invulnerable
+30	TXT_INVULNERABILITY	Invulnerability
+31	TXT_CREATE_NEW	<New pilot>
+32	TXT_YES	Yes
+33	TXT_NO	No
+34	TXT_OK	OK
+35	TXT_NO_DEMO_FILES	No recordings found.
+36	TXT_USE_F5	Press F5
+37	TXT_TO_CREATE_ONE	while flying to record one.
+38	TXT_NO_FILES_MATCHING	No files found matching
+39	TXT_WERE_FOUND	turned up.
+40	TXT_DELETE_PILOT	Delete pilot
+41	TXT_DELETE_DEMO	Delete recording
+42	TXT_COULDNT	Could not
+43	TXT_EXIT_SEQUENCE	Leaving the mine!
+44	TXT_WARNING	Warning
+45	TXT_UNABLE_TO_OPEN	Could not open
+46	TXT_COOL_SAYING	Type a few words for the wall of fame.\nPress ESC when done.
+47	TXT_HIGH_SCORE	NEW HIGH SCORE!
+48	TXT_YOU_PLACED	You came in
+49	TXT_YOU_PLACED_1ST	You came in 1st!
+50	TXT_HIGH_SCORES	BEST PILOTS
+51	TXT_NAME	Pilot
+52	TXT_SCORE	Score
+53	TXT_SKILL	Skill
+54	TXT_LEVELS	Levels
+55	TXT_TIME	Time
+56	-	(unused)
+57	TXT_1ST	1st
+58	TXT_2ND	2nd
+59	TXT_3RD	3rd
+60	TXT_4TH	4th
+61	TXT_5TH	5th
+62	TXT_6TH	6th
+63	TXT_7TH	7th
+64	TXT_8TH	8th
+65	TXT_9TH	9th
+66	TXT_10TH	10th
+67	TXT_EMPTY	(empty)
+68	TXT_KILLED	destroyed
+69	TXT_SUICIDE	blew up their own ship!
+70	TXT_YOU	You
+71	TXT_YOURSELF	yourself
+72	TXT_NO_MACRO	No message is stored on that key.
+73	TXT_SENDING	Sending
+74	TXT_SEND_MESSAGE	Message:
+75	TXT_SAYS	says
+76	TXT_TELLS_YOU	tells you
+77	TXT_HAS_DEST_CONTROL	blew up the reactor!
+78	TXT_CONTROL_DESTROYED	The reactor is going critical!
+79	TXT_HAS_ESCAPED	has made it out of the mine!
+80	TXT_HAS_FOUND_SECRET	has found the secret level!
+81	TXT_HAS_LEFT_THE_GAME	has left the game!
+82	TXT_YOU_ARE_ONLY	Everyone else has gone.\nYou are alone in this game.
+83	TXT_OPPONENT_LEFT	The other pilot has gone.\nBack to the menu.
+84	TXT_YOU_DEST_CONTROL	You blew up the reactor!
+85	TXT_DEFINE_MACRO	Set message key #
+86	TXT_MESSAGE_SENT_TO	Message sent to
+87	TXT_NOBODY	no one.
+88	TXT_PAUSE	Paused
+89	TXT_CANT_PAUSE	There is no pausing in a multiplayer game!
+90	TXT_HELP_ESC	ESC\t  Leave the game
+91	TXT_HELP_F2	F2\t  Options
+92	TXT_HELP_F3	F3\t  Switch cockpit view
+93	TXT_HELP_F4	F4\t  Drop a marker
+94	TXT_HELP_F5	F5\t  Start or stop recording
+95	TXT_HELP_PAUSE	Pause\t  Pause the game
+96	TXT_HELP_MINUSPLUS	-/+\t  Resize the view
+97	TXT_HELP_PRTSCN	PrintScrn\t  Take a screenshot
+98	TXT_HELP_1TO5	1-5\t  Pick a main gun
+99	TXT_HELP_6TO10	6-0\t  Pick a missile
+100	TXT_HELP_TO_VIEW	Control keys are listed under\nControls in the options menu
+101	TXT_KEYS	KEYS
+102	TXT_ABORT_AUTODEMO	Stop the demo?
+103	TXT_ABORT_GAME	Leave this game?
+104	TXT_W_LASER	Pulse Gun
+105	TXT_W_VULCAN	Rotary Gun
+106	TXT_W_SPREADFIRE	Spray Gun
+107	TXT_W_PLASMA	Ion Gun
+108	TXT_W_FUSION	Charge Gun
+109	TXT_W_SLASER	Heavy Pulse Gun
+110	TXT_W_SVULCAN	Rail Gun
+111	TXT_W_SSPREADFIRE	Spiral Gun
+112	TXT_W_SPLASMA	Bounce Gun
+113	TXT_W_SFUSION	Arc Gun
+114	TXT_W_C_MISSILE	Impact Missile
+115	TXT_W_H_MISSILE	Seeker Missile
+116	TXT_W_P_BOMB	Trip Mine
+117	TXT_W_S_MISSILE	Cluster Missile
+118	TXT_W_M_MISSILE	Heavy Missile
+119	TXT_W_SMISSILE1	Dazzle Missile
+120	TXT_W_SMISSILE2	Remote Missile
+121	TXT_W_SMISSILE3	Swarm Mine
+122	TXT_W_SMISSILE4	Dart Missile
+123	TXT_W_SMISSILE5	Siege Missile
+124	TXT_W_LASER_S	Pulse
+125	TXT_W_VULCAN_S	Rotary
+126	TXT_W_SPREADFIRE_S	Spray
+127	TXT_W_PLASMA_S	Ion
+128	TXT_W_FUSION_S	Charge
+129	TXT_W_SLASER_S	Heavy\nPulse
+130	TXT_W_SVULCAN_S	Rail
+131	TXT_W_SSPREADFIRE_S	Spiral
+132	TXT_W_SPLASMA_S	Bounce
+133	TXT_W_SFUSION_S	Arc
+134	TXT_W_C_MISSILE_S	Impact\nMissile
+135	TXT_W_H_MISSILE_S	Seeker\nMissile
+136	TXT_W_P_BOMB_S	Trip\nMine
+137	TXT_W_S_MISSILE_S	Cluster\nMissile
+138	TXT_W_M_MISSILE_S	Heavy\nMissile
+139	TXT_W_SMISSILE1_S	Dazzle\nMissile
+140	TXT_W_SMISSILE2_S	Remote\nMissile
+141	TXT_W_SMISSILE3_S	Swarm\nMine
+142	TXT_W_SMISSILE4_S	Dart\nMissile
+143	TXT_W_SMISSILE5_S	Siege\nMissile
+144	TXT_SELECTED	armed!
+145	TXT_DONT_HAVE	You lack the
+146	TXT_DONT_HAVE_AMMO	No ammo left for the
+147	TXT_HAVE_NO	Out of
+148	TXT_S	s
+149	TXT_SX	s!
+150	TXT_NO_PRIMARY	No main gun to fire
+151	TXT_ALREADY_HAVE_THE	You already carry the
+152	TXT_CANT_OPEN_DOOR	This door will not open for you
+153	TXT_MOVE_JOYSTICK	Move the stick
+154	TXT_TO_UL	to\nthe top-left corner
+155	TXT_ANY_BUTTON	and press a button.
+156	TXT_JOYSTICK	stick
+157	TXT_UPPER_LEFT	top-left
+158	TXT_TO_LR	to\nthe bottom-right corner
+159	TXT_LOWER_RIGHT	bottom-right
+160	TXT_TO_C	to\nthe middle
+161	TXT_CENTER	middle
+162	TXT_CONTROL_KEYBOARD	Keyboard alone
+163	TXT_CONTROL_JOYSTICK	Joystick
+164	TXT_CONTROL_FSTICKPRO	Flight stick
+165	TXT_CONTROL_THRUSTFCS	Flight stick and\nthrottle
+166	TXT_CONTROL_GGAMEPAD	Gamepad
+167	TXT_CONTROL_MOUSE	Mouse
+168	TXT_CONTROL_CYBERMAN	3D controller
+169	TXT_CONTROL_WINJOY	System joystick
+170	TXT_CUST_ABOVE	Set up the above
+171	TXT_CUST_KEYBOARD	Set up keyboard
+172	TXT_CONTROLS	Controls
+173	TXT_KEYBOARD	Keyboard
+174	-	(unused)
+175	-	(unused)
+176	-	(unused)
+177	-	(unused)
+178	-	(unused)
+179	-	(unused)
+180	-	(unused)
+181	-	(unused)
+182	-	(unused)
+183	-	(unused)
+184	-	(unused)
+185	-	(unused)
+186	-	(unused)
+187	-	(unused)
+188	-	(unused)
+189	-	(unused)
+190	-	(unused)
+191	-	(unused)
+192	TXT_REGISTRATION	This copy belongs to:
+193	TXT_ERROR_SELECTOR	Could not reach video memory.
+194	TXT_ERROR_GRAPHICS	That graphics mode is not supported.
+195	TXT_CALIBRATE	Calibrate
+196	TXT_SKIP	Skip
+197	TXT_JOYSTICK_NOT_CEN	Your stick does not seem\nto be centred. Calibrate\nit now?
+198	TXT_CHOOSE_INPUT	Pick an input device
+199	TXT_ERROR	Error
+200	TXT_ERROR_PLR_VERSION	That player file is from\na different version and\ncannot be opened.
+201	TXT_DEMO_PLAYBACK	Playing recording
+202	TXT_DEMO_RECORDING	Recording
+203	TXT_CRUISE	Cruise:
+204	TXT_DUMPING_SCREEN	Screenshot saved to
+205	TXT_CHEATS_ENABLED	Cheats are on!
+206	TXT_NET_GAME_CLOSED	That game is not taking new players.
+207	TXT_NET_GAME_FULL	That game has no room left.
+208	TXT_NET_GAME_BETWEEN	That game is between levels.\nTry again shortly.
+209	TXT_NET_GAME_NSELECT	You were not picked for that game.
+210	TXT_NET_GAME_NSTART	That game never started.
+211	TXT_NET_GAME_CONNECT	You are already in.\nTry again in a minute.
+212	TXT_NET_GAME_WRONGLEV	Level mismatch.\nPlease join again.
+213	TXT_KILLS	kills
+214	TXT_WAITING	Waiting for the other pilots...\n
+215	TXT_SURE_LEAVE_GAME	Leave the game?\nAre you sure?
+216	TXT_JOINING	has joined the game.
+217	TXT_REJOIN	is back in the game
+218	TXT_SORRY_ONLY	This mine has room for\nno more than
+219	TXT_NETPLAYERS_IN	pilots.
+220	TXT_S_GAME	's match
+221	TXT_DESCRIPTION	Game name:
+222	TXT_LEVEL_	Start level
+223	TXT_MODE	Mode:
+224	TXT_ANARCHY	Free-for-all
+225	TXT_TEAM_ANARCHY	Team battle
+226	TXT_ANARCHY_W_ROBOTS	Robot brawl
+227	TXT_COOPERATIVE	Co-op
+228	TXT_OPTIONS	Options
+229	TXT_CLOSED_GAME	Closed game
+230	TXT_NETGAME_SETUP	Game setup
+231	TXT_LEVEL_OUT_RANGE	That start level does not exist
+232	TXT_SORRY	Sorry
+233	TXT_REGISTERED_ONLY	That mode is not part\nof this edition.
+234	TXT_WAIT	Please wait...
+235	TXT_FOUND	Found
+236	TXT_ACTIVE_GAMES	games running.
+237	TXT_STARTING_NETGAME	Starting the match on level
+238	TXT_NETLEVEL_NMATCH	Your copy of this level\ndiffers from the host's.\nYou cannot join.
+239	TXT_TEAM	Team
+240	TXT_TEAM_SELECTION	Teams\nPick a name to move that pilot
+241	TXT_TEAM_MUST_ONE	Each team needs\nat least one pilot.
+242	TXT_TEAM_SELECT	Pick up to
+243	TXT_TEAM_PRESS_ENTER	players\nENTER starts the game.
+244	TXT_TEAM_ATLEAST_TWO	A network game needs at\nleast two pilots
+245	TXT_IPX_NOT_FOUND	No local network\nwas found. Check your\nnetwork settings
+246	TXT_NET_FORMING	   GATHERING, level:
+247	TXT_NET_PLAYERS	players:
+248	TXT_NET_JOIN	   OPEN,      level:
+249	TXT_NET_CLOSED	   CLOSED
+250	TXT_NET_BETWEEN	   BETWEEN LEVELS
+251	TXT_NET_LEAVE	\nESC leaves the game
+252	TXT_NET_WAITING	Waiting for
+253	TXT_NET_TO_ENTER	to enter the mine
+254	TXT_NET_SEARCHING	Looking for games...
+255	TXT_INVALID_CHOICE	That choice is not available.\n
+256	TXT_NET_GAME_BETWEEN2	That game is between levels.\nWait for its status to change\nand try again.
+257	TXT_VERSION_MISMATCH	Your version of the game\ndiffers from the one\nthat game is using.
+258	TXT_GAME_FULL	That game is full right now.
+259	TXT_IN_PROGRESS	That game is already under\nway and cannot be joined.
+260	TXT_DISCONNECTING	has dropped out!
+261	TXT_SERIAL_OPEN_ERROR	Could not open the serial port.\nCheck the port settings.
+262	TXT_CARRIER_LOST	Error!\nThe line went dead.\n  Leaving the multiplayer game.
+263	TXT_ERROR_SERIAL_CFG	Could not write serial.cfg.\nSettings not saved.
+264	TXT_ERR_SER_SETTINGS	Could not read the serial\nsettings. Using defaults.
+265	TXT_CONNECT_LOST	Nothing heard from\n%s for 10 seconds.\nThe link may be down.
+266	TXT_READY_DESCENT	The other pilot is ready\nto start. Are you ready\nto go down?
+267	TXT_CLOSED_LINK	The other pilot has hung up.
+268	TXT_DIAL_MODEM	Dial...
+269	TXT_ANSWER_MODEM	Answer
+270	TXT_NULL_MODEM	Direct cable link
+271	TXT_COM_SETTINGS	Port settings...
+272	TXT_START_GAME	Start game...
+273	TXT_SEND_MESSAGEP	Send message...
+274	TXT_HANGUP_MODEM	Hang up
+275	TXT_CLOSE_LINK	Close link
+276	TXT_SERIAL	Serial
+277	TXT_LINK_ACTIVE	linked to
+278	TXT_MODEM	Modem
+279	TXT_NOT_CONNECTED	Not connected
+280	TXT_SERIAL_GAME	Serial game
+281	TXT_EXIT_WILL_CLOSE	Leaving this menu\ncloses the link.\nGo on?
+282	TXT_BAUD_RATE	Line speed:
+283	TXT_MODEM_INIT_STRING	Modem setup string:
+284	TXT_ACCEPT_SAVE	Accept and save
+285	TXT_SERIAL_SETTINGS	Serial settings
+286	TXT_WARNING_16550	Warning!\nThis speed needs\na faster serial chip.
+287	TXT_DIFFICULTY	Difficulty:
+288	TXT_SERIAL_GAME_SETUP	Serial game setup
+289	TXT_ONLY_ANARCHY	This edition offers only\nfree-for-all games.
+290	TXT_SAVE	Save!
+291	TXT_ACCEPT	Accept teams
+292	TXT_SEL_NUMBER_EDIT	Pick a number to edit
+293	TXT_EDIT_PHONE_ENTRY	Edit number
+294	TXT_MANUAL_ENTRY	Type a number
+295	TXT_EDIT_PHONEBOOK	Edit number list
+296	TXT_SEL_NUMBER_DIAL	Pick a number to dial
+297	TXT_ENTER_NUMBER_DIAL	Number to dial
+298	TXT_NO_DIAL_TONE	NO DIAL TONE
+299	TXT_BUSY	BUSY
+300	TXT_NO_ANSWER	NO ANSWER
+301	TXT_NO_CARRIER	NO CARRIER
+302	TXT_VOICE	VOICE
+303	TXT_ERR_MODEM_RETURN	Error!\nThe modem replied:
+304	TXT_CONNECT	CONNECT
+305	TXT_BAUD_GREATER_9600	Error!\nThe link must run at\n9600 baud or faster.
+306	TXT_RING	RING
+307	TXT_NO_SERIAL_OPT	The game was started with\nthe serial link turned off.
+308	TXT_RESET_MODEM	Resetting the modem
+309	TXT_NO_MODEM	No modem found.\nCheck the port settings.
+310	TXT_NO_PHONENUM	No number is stored\nunder that entry.\n
+311	TXT_DIALING	Dialing:
+312	TXT_ESC_ABORT	ESC cancels
+313	TXT_WAITING_FOR_ANS	Waiting for an answer...
+314	TXT_WAITING_FOR_CALL	Waiting for a call...
+315	TXT_WAITING_FOR_CARR	Waiting for the line...
+316	TXT_FAILED_TO_NEGOT	Handshake failed!
+317	TXT_NEGOTIATION_FAIL	Could not agree on settings\nwith the other pilot. Stopping.
+318	TXT_FATAL_ERROR_LEVEL	Fatal error.\nMy level =
+319	TXT_OTHER_LEVEL	Their level =
+320	TXT_YOUR_LEVEL	Your level
+321	TXT_LVL_NO_MATCH	file differs\nfrom
+322	TXT_CHECK_VERSION	's copy.\nCheck your versions.
+323	TXT_DESCENT_NO_MATCH	Your version of the game\ndiffers from the\nother pilot's.
+324	TXT_OPPONENT_NO_READY	The other pilot is not\nready to start yet.
+325	TXT_WAIT_OPPONENT	Waiting for the other pilot...
+326	TXT_LOCK	LOCK-ON
+327	TXT_DEATHS	DEATHS
+328	TXT_LIVES	SHIPS
+329	TXT_LVL	LVL
+330	TXT_QUAD	QUAD
+331	TXT_REAR_VIEW	LOOKING BACK
+332	TXT_DIFFICULTY_1	Cadet
+333	TXT_DIFFICULTY_2	Pilot
+334	TXT_DIFFICULTY_3	Veteran
+335	TXT_DIFFICULTY_4	Expert
+336	TXT_DIFFICULTY_5	Brutal
+337	TXT_DETAIL_1	Lowest
+338	TXT_DETAIL_2	Low
+339	TXT_DETAIL_3	Medium
+340	TXT_DETAIL_4	High
+341	TXT_DETAIL_5	Highest
+342	TXT_DETAIL_CUSTOM_	Custom...
+343	TXT_LOAD_GAME	Load game...
+344	TXT_MULTIPLAYER_	Multiplayer...
+345	TXT_OPTIONS_	Options...
+346	TXT_CHANGE_PILOTS	Switch pilot...
+347	TXT_VIEW_DEMO	Recordings...
+348	TXT_CREDITS	Credits
+349	TXT_ORDERING_INFO	Where to get it
+350	TXT_SELECT_DEMO	Pick a recording\n<Ctrl-D> deletes
+351	TXT_DIFFICULTY_LEVEL	Difficulty
+352	TXT_SET_TO	set to
+353	TXT_DETAIL_LEVEL	Detail level
+354	TXT_OBJ_COMPLEXITY	Object complexity
+355	TXT_OBJ_DETAIL	Object detail
+356	TXT_WALL_DETAIL	Wall detail
+357	TXT_WALL_RENDER_DEPTH	How far walls are drawn
+358	TXT_DEBRIS_AMOUNT	Debris amount
+359	TXT_SOUND_CHANNELS	Sound channels
+360	TXT_LO_HI	                       LOW HIGH
+361	TXT_DETAIL_CUSTOM	Custom detail settings
+362	TXT_START_ANY_LEVEL	You can start on\nany level up to
+363	TXT_SELECT_START_LEV	New game\n\nPick a starting level
+364	TXT_ENTER_TO_CONT	Press ENTER to go on
+365	TXT_INVALID_LEVEL	No such level
+366	TXT_ERR_LOADING_GAME	Could not load the game
+367	TXT_SAVE_GAME_SLOTS	Save game\n\nPick a slot and name it\nPress ESC to cancel
+368	TXT_SAVE_ERROR	Could not save!
+369	TXT_FX_VOLUME	Effects volume
+370	TXT_MUSIC_VOLUME	Music volume
+371	TXT_REVERSE_STEREO	Swap left and right
+372	TXT_BRIGHTNESS	Brightness
+373	TXT_CONTROLS_	Controls...
+374	TXT_DETAIL_LEVELS	Detail levels...
+375	TXT_CAL_JOYSTICK	Calibrate joystick
+376	TXT_JOYS_SENSITIVITY	Stick and mouse\nsensitivity
+377	TXT_START_IPX_NET_GAME	Host a local network game...
+378	TXT_JOIN_IPX_NET_GAME	Join a local network game...\n
+379	TXT_MODEM_GAME	Modem or cable game...
+380	TXT_MULTIPLAYER	Multiplayer
+381	TXT_CONTINUE	Continue
+382	TXT_CANT_PLAYBACK	Cannot play this recording,
+383	TXT_DEMO_CORRUPT	because\nit is damaged.
+384	TXT_DEMO_OLD	because\nit is too old.
+385	TXT_RECORDED	it was made
+386	TXT_WITH_REGISTERED	with the full edition
+387	TXT_WITH_SHAREWARE	with the trial edition
+388	TXT_OF_DESCENT	of this game.
+389	TXT_LEVEL_CANT_LOAD	its level cannot be loaded.
+390	TXT_DEMO_OLD_CORRUPT	It may be too old\nor damaged.
+391	TXT_DEMO_ERR_READING	Could not read the recording.
+392	TXT_SAVE_DEMO_AS	Save recording as:
+393	TXT_DEMO_USE_LETTERS	File names may hold only\nletters, digits and\nthe underscore.
+394	TXT_AUTOMAP	Map
+395	TXT_TURN_SHIP	Steer to look around. Thrust and reverse zoom.
+396	TXT_SLIDE_UPDOWN	+/- Change view distance
+397	TXT_LEVEL	Level
+398	TXT_PITCH_FORWARD	Pitch down
+399	TXT_PITCH_BACKWARD	Pitch up
+400	TXT_TURN_LEFT	Turn left
+401	TXT_TURN_RIGHT	Turn right
+402	TXT_SLIDE_ON	Slide mode
+403	TXT_SLIDE_LEFT	Slide left
+404	TXT_SLIDE_RIGHT	Slide right
+405	TXT_SLIDE_UP	Slide up
+406	TXT_SLIDE_DOWN	Slide down
+407	TXT_BANK_ON	Roll mode
+408	TXT_BANK_LEFT	Roll left
+409	TXT_BANK_RIGHT	Roll right
+410	TXT_FIRE_PRIMARY	Fire main gun
+411	TXT_FIRE_SECONDARY	Fire missile
+412	TXT_FIRE_FLARE	Fire flare
+413	TXT_ACCELERATE	Thrust
+414	TXT_REVERSE	reverse
+415	TXT_DROP_BOMB	Drop mine
+416	TXT_CRUISE_FASTER	Cruise faster
+417	TXT_CRUISE_SLOWER	Cruise slower
+418	TXT_CRUISE_OFF	Cruise off
+419	TXT_PITCH_UD	Pitch U/D
+420	TXT_TURN_LR	Turn L/R
+421	TXT_SLIDE_LR	Slide L/R
+422	TXT_SLIDE_UD	Slide U/D
+423	TXT_BANK_LR	Roll L/R
+424	TXT_THROTTLE	Throttle
+425	TXT_TEAM_ATLEAST_THREE	A team game needs at\nleast three pilots
+426	TXT_NET_DISCONNECTED	Gone
+427	TXT_NET_PLAYING	Flying
+428	TXT_NET_ESCAPED	Got out
+429	TXT_NET_DIED	Lost in the mine
+430	TXT_NET_FOUND_SECRET	On the secret level
+431	TXT_NET_ESCAPE_TUNNEL	In the exit tunnel
+432	TXT_NET_RESERVED	Reading the scores
+433	TXT_WOWIE_ZOWIE	Full arsenal!
+434	TXT_ALL_KEYS	Every key!
+435	TXT_CLOAK	Cloak
+436	TXT_FULL_SHIELDS	Shields full!
+437	TXT_ON	On
+438	TXT_OFF	Off
+439	TXT_NOT_IN_SHAREWARE	is not in this edition
+440	TXT_GAME_OVER	GAME OVER
+441	TXT_SELECT_PILOT	Pick a pilot\n<Ctrl-D> deletes
+442	TXT_ENTER_PILOT_NAME	Your pilot name:
+443	TXT_PLAYER	Pilot
+444	TXT_ALREADY_EXISTS	is already taken!
+445	TXT_LOADING	Into the mine...
+446	TXT_FULL_RESCUE_BONUS	Everyone out bonus:\t
+447	TXT_SHIELD_BONUS	Shields left:\t
+448	TXT_ENERGY_BONUS	Energy left:\t
+449	TXT_HOSTAGE_BONUS	Rescue bonus:    \t
+450	TXT_SKILL_BONUS	Skill bonus:\t
+451	TXT_TOTAL_BONUS	Bonus total:\t
+452	TXT_TOTAL_SCORE	Running score:\t
+453	TXT_SECRET_LEVEL	Secret Level
+454	TXT_COMPLETE	cleared
+455	TXT_DESTROYED	is in ruins!
+456	TXT_SAVE_GAME	Save the game?
+457	TXT_PRESS_CTRL_R	Press <Ctrl-R> to clear
+458	TXT_RESET_HIGH_SCORES	Clear the high scores?
+459	TXT_YOU_WERE	You were
+460	TXT_WAS	was
+461	TXT_KILLED_BY_NONPLAY	caught by the reactor blast
+462	TXT_IMPORTANT_NOTE	PLEASE NOTE
+463	TXT_FCS	Pick this for a flight stick\nused on its own. With a\nseparate throttle, pick\njoystick instead.\n
+464	TXT_PRESS_ANY_KEY	Press any key or button to go on...
+465	TXT_HOSTAGE_RESCUED	Hostage saved!
+466	TXT_INIT_VICTOR	Starting head tracking on the serial port
+467	TXT_N	N
+468	TXT_Y	Y
+469	TXT_ANY_LEVEL	Start on any level.
+470	TXT_SHAREWARE_DONE	Trial levels done
+471	TXT_PRESS_NEW_KEY	Press a key
+472	TXT_PRESS_NEW_JBUTTON	Press a joystick button
+473	TXT_PRESS_NEW_MBUTTON	Press a mouse button
+474	TXT_MOVE_NEW_JOY_AXIS	Move a joystick axis
+475	TXT_MOVE_NEW_MSE_AXIS	Move the mouse
+476	TXT_USING_VFX1	Head tracking on. Press Shift+Z in flight to recentre.
+477	TXT_VFX1_ERROR1	Error: no head tracker\nwas found.
+478	TXT_VFX1_ERROR2	Error: the head tracker driver\nis not loaded.
+479	TXT_KCONFIG_STRING_1	Enter edits, ^D clears, ^R restores defaults, Esc leaves
+480	TXT_BUTTONS	Buttons
+481	TXT_AXES	Axes
+482	TXT_AXIS	Axis
+483	TXT_INVERT	Invert?
+484	TXT_BTN_1	BTN 1
+485	TXT_BTN_2	BTN 2
+486	TXT_BTN_3	BTN 3
+487	TXT_BTN_4	BTN 4
+488	TXT_TRIG	TRIG
+489	TXT_HAT_L	HAT L
+490	TXT_HAT_D	HAT D
+491	TXT_HAT_R	HAT R
+492	TXT_HAT_U	HAT U
+493	TXT_LEFT	LEFT
+494	TXT_RIGHT	RIGHT
+495	TXT_MID	MID
+496	TXT_UP	UP
+497	TXT_DOWN	DOWN
+498	TXT_X1	X1
+499	TXT_Y1	Y1
+500	TXT_X2	X2
+501	TXT_Y2	Y2
+502	TXT_L_R	L/R
+503	TXT_F_B	F/B
+504	TXT_FORWARD	forward
+505	TXT_MOVE_THROTTLE_F	Push the throttle all\nthe way forward\nand press a button
+506	TXT_MOVE_THROTTLE_R	Pull the throttle all\nthe way back\nand press a button
+507	TXT_MOVE_THROTTLE_C	Set the throttle to\nthe middle and\npress a button
+508	TXT_REACTOR_EXPLODED	The reactor has blown.
+509	TXT_TIME_REMAINING	Time left
+510	TXT_SECONDS	seconds.
+511	TXT_DEMO_WRITE_ERROR	Could not write the recording. Its
+512	TXT_DEMO_SIZE	size is
+513	TXT_DEMO_SAVE_BAD	The disk is nearly full.\nName the recording now\nor press ESC to throw it away.
+514	TXT_BYTE_STR	bytes.
+515	TXT_DIED_IN_MINE	Your ship went down in the mine,\n\nand everything aboard\nwent with it.
+516	TXT_SHIP_BONUS	Spare ship bonus:\t
+517	TXT_PHONE_NUM	Phone number
+518	TXT_KILL_MATRIX_TITLE	MATCH RESULTS
+519	TXT_WAIT_FOR_OK	Waiting for the go-ahead\nto start\n
+520	TXT_SURE_ABORT_SYNC	Stopping now ends the game.\nAre you sure?
+521	TXT_ERROR_WRITING_PLR	Could not write the player file.\nYour pilot was not saved.\n
+522	TXT_SHIP_DESTROYED_0	Ship lost!
+523	TXT_SHIP_DESTROYED_1	Ship lost, and 1 hostage with it!
+524	TXT_SHIP_DESTROYED_2	Ship lost, and %i hostages with it!
+525	TXT_NET_FULL	That port is already in use.\nPlease pick another.\n\n
+526	TXT_DEMO_NO_SPACE	Not enough disk space\nto start recording.
+527	TXT_HAT2_L	HAT2 L
+528	TXT_HAT2_R	HAT2 R
+529	TXT_HAT2_U	HAT2 U
+530	TXT_HAT2_D	HAT2 D
+531	TXT_WARP_TO_LEVEL	Jump to which level?
+532	TXT_TRADEMARK	Pedigree: our own mines, our own robots.
+533	TXT_NET_SYNC_FAILED	Could not join the game.\nData went missing on the way.\nCheck your network\nand try again.
+534	TXT_DONE	done
+535	TXT_I_AM_A	Caught red-handed:
+536	TXT_CHEATER	CHEAT!
+537	TXT_LOADING_DATA	Loading
+538	TXT_HELP_ALT_F2	ALT-F2\t  Save the game
+539	TXT_HELP_ALT_F3	ALT-F3\t  Load a game
+540	TXT_ONLY_REGISTERED	Only in the full edition!
+541	TXT_CONCUSSION	Impact
+542	TXT_HOMING	Seeker
+543	TXT_PROXBOMB	TripMine
+544	TXT_SMART	Cluster
+545	TXT_MEGA	Heavy
+546	TXT_NOMISSION4DEMO	Mission '%s' is missing.\nThis recording needs that\nmission to play back.
+547	TXT_SHOW_IDS	Show every pilot's name
+548	TXT_DUPLICATE_NAME	A game with that name\nis already running
+549	TXT_ANARCHY_ONLY_MISSION	This mission cannot be flown\nin co-op or robot brawl games
+550	TXT_START_NOWAIT	Start the level now
+551	TXT_QUITTING_NOW	Leaving now ends the game\nfor everyone.\n\nAre you sure?
+552	TXT_MISSION_NOT_FOUND	You do not have the mission\nthis game uses, so you\ncannot join.
+553	TXT_MULTI_MISSION	Multiplayer game\n\nPick a mission
+554	TXT_MISSION_ERROR	Could not load the mission file
+555	TXT_COM_CUSTOM_SETTINGS	Custom (press Enter to set)
+556	TXT_COM_BASE	Port address (hex)
+557	TXT_COM_IRQ	Interrupt number
+558	TXT_RESET_DEFAULTS	Back to defaults
+559	TXT_VALID_IRQS	Interrupt must be 2 to 7
+560	TXT_NO_UART	No serial chip found\nat those settings
+561	TXT_DEF_MACRO_1	You will regret that!
+562	TXT_DEF_MACRO_2	Payback time!
+563	TXT_DEF_MACRO_3	Smooth flying, if I say so.
+564	TXT_DEF_MACRO_4	Too easy!
+565	TXT_MISSION	   Mission:
+566	TXT_AUTOMAP_MARKER	1-9 views a marker   Ctrl-D deletes it
+567	TXT_SECRET_EXIT	Hidden gateway found!\n\nOn to the secret level!
+568	TXT_SHOW_ON_MAP	Show every pilot on the map
+569	TXT_KILLED_BY_ROBOT	taken out by a robot
+570	TXT_BAUD	Baud
+571	TXT_CONSISTENCY_ERROR	The network connection is out\nof step with the game.\nCheck your network and join again
+572	TXT_PRESS_ANY_KEY2	Press any key to go on (Print Screen saves a screenshot)
+573	TXT_DEMO_SAVE_NOSPACE	Something went wrong while\nwriting the recording, so it is\nprobably damaged. Name it now\nor press ESC to throw it away.
+574	TXT_CNTRLCEN_INVUL	The reactor cannot be harmed for another
+575	TXT_NO_DESTSAT_LVL	That level is not part of\nthis edition, so the recording\ncannot go on.\n\nPress any key.
+576	TXT_REACTOR_LIFE	Reactor time
+577	TXT_MINUTES_ABBREV	min
+578	TXT_CURRENT_IPX_SOCKET	Using the default network port
+579	TXT_DOS_VERSION_1	This program needs a newer\noperating system. You have
+580	TXT_DOS_VERSION_2	A command line switch can skip\nthis check, at your own risk.\n
+581	TXT_NOT_ENOUGH_HANDLES	Not enough file handles!
+582	TXT_HANDLES_1	of the file handles the\ngame needs to run. Raise the\nlimit in your system settings.
+583	TXT_HANDLES_2	On a minimal setup you may need\nto raise the file limit in your\nsystem configuration.
+584	TXT_HANDLES_3	A command line option can skip\nthis check, but saved games and\nrecordings may then fail to load.
+585	TXT_AVAILABLE_MEMORY	Free memory
+586	TXT_MEMORY_CONFIG	more bytes of memory needed!
+587	TXT_RECONFIGURE_VMM	more bytes of virtual memory needed.
+588	TXT_MORE_MEMORY	more bytes of extra memory needed!
+589	TXT_MORE_MEMORY_2	Or turn on virtual memory.
+590	TXT_PHYSICAL_MEMORY	more bytes of physical memory needed!
+591	TXT_PHYSICAL_MEMORY_2	Check that your virtual memory\nsettings let the game use all\nphysical memory.
+592	TXT_INITIALIZING_DPMI	Starting memory services
+593	TXT_INITIALIZING_CRIT	Starting the error handler
+594	TXT_IGLASSES	Turns on a stereo headset display
+595	TXT_VIOTRACK	Turns on headset tracking on a serial port
+596	TXT_KASAN	Turns on stereo glasses, low resolution
+597	TXT_KASAN_2	Stereo glasses need their driver loaded.
+598	TXT_3DMAX	Turns on stereo glasses, high resolution
+599	TXT_PRESS_ANY_KEY3	Press any key for more options...
+600	TXT_SOCKET	Lets the network port change
+601	TXT_NOFILECHECK	Skips the file handle check
+602	TXT_VERBOSE_1	Reading the settings file...
+603	TXT_VERBOSE_2	Starting the timer...
+604	TXT_VERBOSE_3	Starting the keyboard...
+605	TXT_VERBOSE_4	Starting the mouse...
+606	TXT_VERBOSE_5	Mouse turned off...
+607	TXT_VERBOSE_6	Starting the joystick...
+608	TXT_VERBOSE_7	Slow joystick reading on...
+609	TXT_VERBOSE_8	Polled joystick reading on...
+610	TXT_VERBOSE_9	Basic joystick reading on...
+611	TXT_VERBOSE_10	Joystick turned off...
+612	TXT_VERBOSE_11	Starting the math error handler...
+613	TXT_INITIALIZING_NETWORK	Starting the network...
+614	TXT_IPX_CHANNEL	Local network running on channel
+615	TXT_NO_NETWORK	No local network found.
+616	TXT_SOCKET_ERROR	Could not open the network port
+617	TXT_MEMORY_IPX	Not enough memory for network buffers.
+618	TXT_ERROR_IPX	Could not start the network. Error code:
+619	TXT_NETWORK_DISABLED	Network turned off...
+620	TXT_INITIALIZING_GRAPHICS	Starting graphics...
+621	TXT_SOUND_ERROR_OPEN	SOUND: could not open
+622	TXT_SOUND_ERROR_LOCK	SOUND: could not lock instruments
+623	TXT_SOUND_ERROR_HMI	SOUND: (driver)
+624	TXT_SOUND_ERROR_LOCK_DRUMS	SOUND: could not lock drums
+625	TXT_SOUND_ERROR_MIDI	SOUND: could not lock the music track map!
+626	TXT_SOUND_ERROR_MIDI_CALLBACK	SOUND: could not lock the music callback!
+627	TXT_EXTERNAL_CONTROL	External controller:
+628	TXT_IGLASSES_ERROR_1	Bad serial port for head tracking!
+629	TXT_IGLASSES_INIT	Starting head tracking on serial port %d
+630	TXT_IGLASSES_ON	Check that the headset is on!
+631	TXT_PRESS_ESC_TO_ABORT	Press ESC to cancel
+632	TXT_SERIAL_FAILURE	Could not open the serial port. Status =
+633	TXT_MESSAGE	Message
+634	TXT_MACRO	Quick message
+635	TXT_ERROR_SERIAL_LOCK	Could not lock the serial interrupt handler!
+636	TXT_ERROR_SERIAL_LOCK_2	Could not lock the serial port data!
+637	TXT_NO_LUNACY	Robots behave normally
+638	TXT_LUNACY	Robots are fast but fire rarely
+639	TXT_ROBOT_PAINTING_OFF	Robot painting off
+640	TXT_ROBOT_PAINTING_ON	Robots painted with texture %d
+641	TXT_START_TCP_NET_GAME	Host an internet game...
+642	TXT_JOIN_TCP_NET_GAME	Join an internet game...\n
+643	TXT_AFTERBURNER	Booster
+644	-	Z1
+645	-	UN
+646	-	P1
+647	-	R1
+648	-	Y1

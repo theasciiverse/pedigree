@@ -1,0 +1,87 @@
+"""Build pedigree.hog from data/.
+
+    python3 -m tools.pdc.build [--out build/data]
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+import argparse
+import os
+import sys
+
+import numpy as np
+
+from . import art, font, hog, palette as P, pcx, tables, text
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DATA = os.path.join(ROOT, "data")
+
+
+def mission():
+    return (
+        "name = Pedigree\n"
+        "type = normal\n"
+        "num_levels = 1\n"
+        "level01.rl2\n"
+        "num_secrets = 0\n"
+    ).encode("ascii")
+
+
+def fonts(pal6, glyphs):
+    white = font.gradient((0.95, 0.97, 1.0), (0.6, 0.68, 0.8))
+    amber = font.gradient((1.0, 0.9, 0.45), (0.9, 0.5, 0.1))
+    dim = font.gradient((0.55, 0.6, 0.7), (0.35, 0.4, 0.5))
+    big = font.gradient((1.0, 0.85, 0.35), (0.6, 0.25, 0.04))
+    out = []
+    for suffix, s in (("", 1), ("h", 2)):
+        out += [
+            (f"font1-1{suffix}.fnt", font.build_fnt(glyphs, 2 * s, big, pal6)),
+            (f"font2-1{suffix}.fnt", font.build_fnt(glyphs, s, white, pal6)),
+            (f"font2-2{suffix}.fnt", font.build_fnt(glyphs, s, amber, pal6)),
+            (f"font2-3{suffix}.fnt", font.build_fnt(glyphs, s, dim, pal6)),
+            (f"font3-1{suffix}.fnt", font.build_fnt(glyphs, s)),
+        ]
+    return out
+
+
+def pictures(pal6, glyphs):
+    pal8 = P.pal8(pal6)
+    out = []
+    for name, (w, h) in (("menu.pcx", (320, 200)), ("menub.pcx", (640, 480))):
+        out.append((name, pcx.build_pcx(art.title_screen(h, w, pal6, glyphs), pal8)))
+    for name, (w, h), seed in (("scores.pcx", (320, 200), 11), ("scoresb.pcx", (640, 480), 11),
+                               ("stars.pcx", (320, 200), 13), ("starsb.pcx", (640, 480), 13)):
+        out.append((name, pcx.build_pcx(art.rock(h, w, pal6, seed, lo=0.03, hi=0.2), pal8)))
+    return out
+
+
+def build(out_dir):
+    pal6 = P.default_palette()
+    glyphs = font.load_glyphs(os.path.join(DATA, "fonts", "pedigree5x7.txt"))
+    pal = P.build_256(pal6)
+    files = [("default.256", pal), ("groupa.256", pal), ("palette.256", pal)]
+    files += fonts(pal6, glyphs)
+    files += pictures(pal6, glyphs)
+    files.append(("descent.tex", text.build_tex(os.path.join(DATA, "text", "strings.txt"))))
+    files.append(("descent2.ham", tables.Ham().build()))
+    files.append(("groupa.pig", tables.Pig().build()))
+    snd = tables.Sounds().build()
+    files += [("descent2.s22", snd), ("descent2.s11", snd)]
+    files.append(("pedigree.mn2", mission()))
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "pedigree.hog")
+    blob = hog.build_hog(files)
+    with open(path, "wb") as f:
+        f.write(blob)
+    print(f"{path}: {len(files)} files, {len(blob)} bytes")
+    return path
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=os.path.join(ROOT, "build", "data"))
+    a = ap.parse_args(argv)
+    build(a.out)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -67,19 +67,48 @@ Build and run (always under the 4G scope, as in Aftershock):
 
 It needs a real tty (test through `script` with `stty cols/rows`, as in
 Aftershock). Tests always pass `-nosound -nomusic` and a scratch `HOME`.
-With no data it stops with "Could not find a valid hog file" in
-`~/.d2x-rebirth/gamelog.txt`.
+Pictures, keys, the pilot prompt and the menus work (2026-11-27).
 
 ## Data pipeline
 
-Parallax's compiler is still in the engine: with `editor=1`, the D2 build
-reads `BITMAPS.TBL` plus source art (IFF .bbm), models (.pof) and sounds
-when no `groupa.pig` exists (`properties_init` in similar/main/piggy.cpp,
-similar/main/bmread.cpp), and can write the PIG and HAM out. Our content goes
-in as sources and through that path. The game also needs, in a HOG:
-palettes (`.256`), fonts (`font1-1.fnt`, `font2-*.fnt`, `font3-1.fnt` and
-their `h` versions), menu and briefing pictures (`.pcx`), text (`.txb`,
-`.tex`), and levels (`.rl2`) with a mission file.
+`tools/pdc` (Python 3 with numpy and Pillow; a build tool, never shipped)
+compiles `data/` into `build/data/pedigree.hog`:
+
+    python3 -m tools.pdc.build            # writes build/data/pedigree.hog
+    ./build/term/d2x-rebirth/d2x-rebirth -nosound -nomusic -hogdir build/data
+
+Inside the hog the engine's internal file names stay (`descent2.ham`,
+`groupa.pig`, `default.256`, `descent.tex`, ...); players never see them.
+The engine looks for `pedigree.hog` and the built-in campaign
+`pedigree.mn2` (term build only). What each module writes:
+
+- `palette.py`: our palette (grey ramp, thirteen hue ramps, glows; 254 and
+  255 reserved) and its 34-level fade table.
+- `font.py`: fonts from `data/fonts/pedigree5x7.txt`, our own pixel font;
+  colour fonts for menus, mono for the HUD, `h` versions at double size.
+- `pcx.py`, `art.py`: menu pictures; generated rock and the title word for
+  now. The term build reads PCX itself (no SDL_image).
+- `text.py`: `descent.tex` from `data/text/strings.txt`, all 649 UI
+  strings in our own words. World names in it (weapons, power-ups, modes,
+  difficulty) are placeholders to rename together; a few more sit in
+  engine source behind `Pedigree:` hooks (gauges.cpp, powerup.cpp).
+  Never a trailing space in strings.txt.
+- `tables.py`: the HAM (game tables), PIG (bitmaps) and S22/S11 (sounds).
+  The HAM layout is bm_read_all's order in similar/main/bm.cpp and ends
+  with the full 2620-entry bitmap translation table. All lists are empty
+  so far: the menus run, a level does not yet.
+
+Parallax's own compiler (`bmread.cpp`, editor builds only) reads
+BITMAPS.TBL and writes a PIG but no longer a HAM, so we write both
+ourselves.
+
+Testing: `PEDIGREE_FRAME=path.ppm` makes the game keep its latest frame
+as a PPM. Drive it through `script` with keys piped in, e.g.
+`(sleep 4; printf 'ace\r') | HOME=... PEDIGREE_FRAME=... script -qe -c
+"stty cols 100 rows 30; timeout 12 ./build/term/d2x-rebirth/d2x-rebirth
+-nosound -nomusic -hogdir build/data" out.txt`. Errors from `Error()` go
+to stderr only and are lost behind the picture; read gamelog.txt with
+`-verbose`, or run under `gdb -batch -ex run -ex bt`.
 
 ## Plan
 
