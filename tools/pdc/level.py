@@ -12,7 +12,9 @@ characters; every character that is not a space or '.' is an open cube,
 Upper case is the same with a lamp in the ceiling. '@' is the start: a
 metal cube, facing up the page. Markers sit in a cube made like its
 neighbours: '*' a drone, '^' a wasp, '#' a brute, '$' a sentry turret, '&' the reactor, '+' a shield boost, '%' an
-energy boost, '!' four Impact missiles. '=' is a metal cube with a
+energy boost, '!' four Impact missiles, '0' to '4' scenery standing on
+the floor (barrels and a big tank blow up when shot; a generator, a
+relay machine and a boulder do not). '=' is a metal cube with a
 sliding door on each open side (doors close again by themselves); 'L'
 is the same with locked doors that open when the reactor is destroyed.
 'X' is beyond the exit: flying from any other cube into an 'X' cube,
@@ -94,8 +96,10 @@ def parse(text):
 
 
 class Level:
-    def __init__(self, text, walls, powerup_vclips=None):
+    def __init__(self, text, walls, powerup_vclips=None, scenery=None):
+        """scenery: {marker: (model, half height, collision size, shields)}."""
         self.powerup_vclips = powerup_vclips or {}
+        self.scenery = scenery or {}
         self.name, self.cells = parse(text)
         self.walls = walls
         self.order = sorted(self.cells, key=lambda c: (c[1], -c[2], c[0]))
@@ -321,6 +325,18 @@ class Level:
         o += struct.pack("<ii", 0, -1)
         return bytes(o)
 
+    def clutter(self, c):
+        model_num, half, size, shields = self.scenery[self.cells[c]]
+        x, y, z = ((a + 0.5) * CELL for a in c)
+        pos = (x, y - CELL / 2 + half + 0.2, z)
+        o = bytearray(struct.pack("<BBBBBBH", 11, 0, 0, 0, 1, 0, self.segnum[c]))
+        o += vec(pos) + self.facing_start(c)
+        o += struct.pack("<ii", fx(size), fx(shields)) + vec(pos)
+        o += struct.pack("<BBB", 0, 0, 0)
+        o += struct.pack("<i", model_num) + bytes(60)
+        o += struct.pack("<ii", 0, -1)
+        return bytes(o)
+
     POWERUPS = {"+": 2, "%": 1, "!": 11}    # shield boost, energy, four missiles
 
     def powerup(self, c, kind, vclip):
@@ -337,6 +353,7 @@ class Level:
         """Game data, with file offsets counted from `base`."""
         objects = [self.player()] + [self.robot(c) for c in self.order if self.cells[c] in self.ROBOTS]
         objects += [self.reactor(c) for c in self.order if self.cells[c] == "&"]
+        objects += [self.clutter(c) for c in self.order if self.cells[c] in self.scenery]
         objects += [self.powerup(c, self.POWERUPS[self.cells[c]], self.powerup_vclips[self.cells[c]])
                     for c in self.order if self.cells[c] in self.POWERUPS]
         wall_recs, _at, links = self.walls_list()

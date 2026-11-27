@@ -137,6 +137,10 @@ The engine looks for `pedigree.hog` and the built-in campaign
   Space Kit, CC0, licence beside the files): the player's ship
   (craft_speederA), drone (craft_speederD, red), wasp (craft_racer,
   acid green), brute (craft_cargoA, purple), sentry (turret_single). The
+  Scenery (slots 7 to 11, level markers `0` to `4`): barrels and a big
+  tank that blow up when shot, a generator, a relay machine and a
+  boulder that do not; the engine's clutter objects (type 11), set on
+  the floor of their cube with collision centred on the model. The
   hand-made shapes in model.py stay as defaults for any slot the
   manifest leaves out. Quaternius turrets lose too much at a 300-face
   budget; check a model with the preview renderer before using it.
@@ -156,6 +160,12 @@ The engine looks for `pedigree.hog` and the built-in campaign
   weapons in the engine's slots (0 the Pulse gun, 5 the drone's shot,
   8 the Impact missile, 9 the flare; the rest copy the Pulse gun); the
   drone robot (model 1, AIB_NORMAL); every pick-up type shows the glow.
+
+Music: Juhani Junkala's CC0 Retro Game Music Pack (`data/music`, OGG at
+half volume, SOURCES.txt), listed in `descent.sng` in the engine's order
+(title, briefing, credits, end of level, end of game, then level songs in
+turn). SDL_mixer plays OGG from the hog; MIDI is avoided (it needs a
+soundfont on the player's machine).
 
 Campaign so far (2026-11-27): level01 First Light, level02 Deep Seam
 (gold gallery, wasp nests, two brutes at the reactor hall); every

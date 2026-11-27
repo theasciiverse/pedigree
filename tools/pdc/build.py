@@ -81,13 +81,20 @@ def build(out_dir):
     ham.textures = wl.textures
     door_tex = [wl.add(pig, f"door{i:02d}", f) for i, f in enumerate(doors.frames(pal6))]
     ham.models = [model.player_ship(), model.drone(), model.reactor(), model.reactor_wreck(),
-                  model.wasp(), model.brute(), model.drone()]
+                  model.wasp(), model.brute(), model.drone()] + [model.drone()] * 5
     for slot, m in objmodel.load_manifest(os.path.join(DATA, "models", "MODELS.txt")).items():
         ham.models[slot] = m
     ham.dead_models = {2: 3}
     ham.gauges = gauges.add(pig, pal6)
     combat.build(pig, pal6, ham, [np.array(m.points) for m in ham.models])
     ham.wall_anims = [combat.door_clip(door_tex)]
+    scenery = {}
+    for marker, slot, shields in (("0", 7, 12.0), ("1", 8, 30000.0), ("2", 9, 30000.0),
+                                  ("3", 10, 30000.0), ("4", 11, 40.0)):
+        pts = np.array(ham.models[slot].points)
+        half = (pts[:, 1].max() - pts[:, 1].min()) / 2
+        size = 0.85 * float(np.linalg.norm(pts, axis=1).max())
+        scenery[marker] = (slot, half, size, shields)
     ham.player_ship["expl_vclip"] = combat.V_BIG_PLAYER_EXPL
     ham.player_ship["gun_points"] = [
         (-2.0, -0.3, 2.5), (2.0, -0.3, 2.5), (-1.2, -0.6, 2.5), (1.2, -0.6, 2.5),
@@ -102,7 +109,7 @@ def build(out_dir):
         if lname.endswith(".txt"):
             level_files.append(lname[:-4] + ".rl2")
             with open(os.path.join(DATA, "levels", lname)) as f:
-                lv = level.Level(f.read(), wl, ham.powerup_vclips)
+                lv = level.Level(f.read(), wl, ham.powerup_vclips, scenery)
             files.append((lname[:-4] + ".rl2", lv.build()))
     s22, s11 = tables.Sounds(), tables.Sounds()
     for name, x in samples:

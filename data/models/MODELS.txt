@@ -1,6 +1,6 @@
 # Models from free sets, converted by tools/pdc/objmodel.py.
 # slot  file  radius  face-budget  options
-# Slots: 0 the player's ship, 1 drone, 4 wasp, 5 brute, 6 sentry (2 and 3,
+# Slots: 0 the player's ship, 1 drone, 4 wasp, 5 brute, 6 sentry, 7 to 11 scenery (2 and 3,
 # the reactor and its wreck, are drawn by code in model.py).
 # Options: tint=MATERIAL:r,g,b (repaint a material), floor=1 (stands on
 # the floor of its cube), yaw=DEGREES, linear=1 (Blender colours).
@@ -13,3 +13,9 @@
 4 kenney-space-kit/craft_racer.obj 2.9 300 tint=metalRed:0.75,0.95,0.15 tint=metal:0.35,0.45,0.3
 5 kenney-space-kit/craft_cargoA.obj 5.6 300 tint=metalRed:0.65,0.25,0.85 tint=metal:0.45,0.42,0.5
 6 kenney-space-kit/turret_single.obj 5.0 300 floor=1 tint=metalRed:0.9,0.55,0.1
+# Scenery (level markers 0 to 4, see tools/pdc/level.py):
+7 kenney-space-kit/barrels.obj 4.5 300 tint=metalRed:0.85,0.2,0.1
+8 kenney-space-kit/machine_generatorLarge.obj 7.5 300
+9 kenney-space-kit/machine_wireless.obj 5.5 300
+10 kenney-space-kit/rock_largeA.obj 7.0 300 tint=rock:0.45,0.4,0.36 tint=rockTrack:0.35,0.3,0.27
+11 kenney-space-kit/machine_barrelLarge.obj 6.0 300
