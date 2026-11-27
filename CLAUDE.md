@@ -146,6 +146,33 @@ Enter that starts the game can be lost. Drive it through `script` with keys pipe
 to stderr only and are lost behind the picture; read gamelog.txt with
 `-verbose`, or run under `gdb -batch -ex run -ex bt`.
 
+## Free content to draw on (checked 2026-11-27)
+
+Licences read at the source; nothing taken yet beyond the walls.
+
+- Kenney.nl, CC0 (no attribution): Space Kit (150 models: ships,
+  turrets, structures), Sci-Fi Sounds (70), Impact Sounds (130), Particle
+  Pack (80, explosion and weapon frames), Space Shooter Redux.
+- Quaternius, only the OpenGameArt copies (CC0 License.txt inside):
+  LowPoly Steampunk Turrets (37, 174 to 2429 faces), Animated Mech Pack,
+  LowPoly Spaceships, Sci-Fi Essentials Kit. quaternius.com's own 2026
+  licence forbids redistributing assets as a pack, so never from there.
+- Freedoom (BSD-3): 242 flats at 64x64, sounds, explosion sprites, MIDI.
+  LibreQuake (BSD-3 for models, textures, sounds): 234 sounds, 85 models,
+  tech and metal textures. Both need their notice and credits shipped.
+- OpenGameArt CC0 singles: Low Poly Bug Robot (VSG, 970 tris, animated),
+  Low Poly Robot (Cough-E), SENTRY-2 and BA-2 meshes (Quandtum; meshes
+  only, their textures came from elsewhere), rubberduck's 50 and 100 CC0
+  SFX, SubspaceAudio's 512 SFX and 5 Chiptunes, Master484's and
+  StumpyStrust's explosions. CC-BY 3.0 (credit needed): Little Robot Sound
+  Factory sci-fi sounds, Matthew Pablo's boss theme. Skorpio's Space Ship
+  Construction Kit under its GPL-3.0 option.
+- Warzone 2100 (GPL-2.0+, some files with a credit term in
+  COPYING.SECTION7): low-poly droid parts.
+- Rejected: Sonniss GDC bundles (no redistribution as sound effects),
+  Cube 2 media (freeware, per-file), Mod Archive (licence page not
+  reachable; check each module).
+
 ## Plan
 
 1. Our own terminal frontend, written clean (not borrowed; see the OmaQuake
