@@ -33,6 +33,7 @@
 #include "args.h"
 #include "config.h"
 #include "d_range.h"
+#include "physfsx.h"
 #include "pedigree_term.h"
 
 extern "C" {
@@ -49,7 +50,7 @@ namespace {
 
 struct options
 {
-	const char *video = "half";
+	const char *video = nullptr;	/* --video=, else the saved Picture */
 	int symbols = AV_SYM_FINE;
 	int color = AV_COLOR_TRUE;
 	int cell_w = 10, cell_h = 20;
@@ -115,21 +116,52 @@ void find_cell_size()
 	}
 }
 
-/* The engine resolution for this terminal: for our half-block family, a
- * whole multiple of the cell grid (see av_half_resolution), else enough
- * pixels for the library to choose from. */
+/* The engine resolution for this terminal and picture: square pixels at
+ * the grid's own aspect (cols by rows*2, one pixel per half cell), a whole
+ * multiple k of it.  k is at least what the picture can show in a cell
+ * (sextants and Braille have two dots across and three or four down, so 2),
+ * and large enough for 320x200, the size the menus and fonts are made for;
+ * at most 1920x1200, where the software renderer gets slow. */
 void choose_resolution(unsigned &w, unsigned &h)
 {
-	int iw, ih;
-	if (av_half_family(backend))
-		av_half_resolution(cfg.cols, cfg.rows, &iw, &ih);
-	else
+	const unsigned gw = std::max(cfg.cols, 1), gh = std::max(cfg.rows, 1) * 2;
+	const unsigned kmin = (backend == &av_backend_half) ? 1 : 2;
+	unsigned k = kmin;
+	while (gw * k < 320 || gh * k < 200)
+		++k;
+	while (k > 1 && (gw * k > 1920 || gh * k > 1200))
+		--k;
+	w = gw * k;
+	h = gh * k;
+}
+
+/* The Picture setting, kept in pedigree.cfg in the player's folder. */
+constexpr char picture_file[] = "pedigree.cfg";
+int picture = 0;
+
+int read_saved_picture()
+{
+	RAIIPHYSFS_File f{PHYSFS_openRead(picture_file)};
+	if (!f)
+		return 0;
+	char line[64]{};
+	const auto n = PHYSFS_readBytes(f, line, sizeof(line) - 1);
+	if (n <= 0)
+		return 0;
+	int v;
+	if (std::sscanf(line, "picture=%d", &v) == 1 && v >= 0 && v < AV_PICTURE_COUNT)
+		return v;
+	return 0;
+}
+
+void save_picture(int n)
+{
+	if (RAIIPHYSFS_File f{PHYSFS_openWrite(picture_file)})
 	{
-		iw = std::clamp(cfg.cols * 2, 320, 1920);
-		ih = std::clamp(cfg.rows * 4, 200, 1200);
+		char line[32];
+		const auto len = std::snprintf(line, sizeof(line), "picture=%d\n", n);
+		PHYSFS_writeBytes(f, line, len);
 	}
-	w = iw;
-	h = ih;
 }
 
 /* Terminal keys become SDL key events.  libretro's key codes are SDL 1.2's,
@@ -301,8 +333,7 @@ int term_take_args(int argc, char **argv)
 			argv[out++] = argv[i];
 	}
 	argv[out] = nullptr;
-	backend = av_backend_find(opt.video);
-	if (!backend)
+	if (opt.video && !av_backend_find(opt.video))
 	{
 		std::fprintf(stderr, "pedigree: no picture called \"%s\" (have %s)\n", opt.video, av_backend_names());
 		std::exit(2);
@@ -310,10 +341,62 @@ int term_take_args(int argc, char **argv)
 	return out;
 }
 
+static_assert(term_picture_count == AV_PICTURE_COUNT);
+
+void (*term_resolution_hook)();
+
+void term_resolution(unsigned &w, unsigned &h)
+{
+	choose_resolution(w, h);
+}
+
+int term_picture()
+{
+	return picture;
+}
+
+bool term_picture_available(int n)
+{
+	return av_pictures_mask() & (1u << n);
+}
+
+const char *term_picture_name(int n)
+{
+	static const char *const names[AV_PICTURE_COUNT] = {
+		"Half blocks", "Sextants", "Chafa fine", "Chafa blocks",
+		"Chafa ASCII", "Caca", "Braille",
+	};
+	return (n >= 0 && n < AV_PICTURE_COUNT) ? names[n] : "";
+}
+
+void term_set_picture(int n)
+{
+	int symbols = opt.symbols;
+	const auto be = av_picture_backend(n, &symbols);
+	if (!be)
+		return;
+	picture = n;
+	save_picture(n);
+	if (be == backend && symbols == cfg.symbols)
+		return;
+	opt.symbols = symbols;
+	backend = be;
+	fit_canvas();
+	av_render_switch(backend, &cfg);
+}
+
 void term_pump()
 {
 	if (!term_up)
 		return;
+	if (av_term_size(&term_cols, &term_rows))
+	{
+		find_cell_size();
+		fit_canvas();
+		av_render_reconfigure(&cfg);
+		if (term_resolution_hook)
+			term_resolution_hook();
+	}
 	av_keys_poll();
 	av_keys_expire();
 	if (av_term_quit_requested())
@@ -337,11 +420,6 @@ void gr_flip()
 {
 	if (!canvas_px)
 		return;
-	if (av_term_size(&term_cols, &term_rows))
-	{
-		fit_canvas();
-		av_render_reconfigure(&cfg);
-	}
 	const auto n = std::size_t{canvas_w} * canvas_h;
 	rgb.resize(n * 3);
 	const auto *src = canvas_px.get();
@@ -391,7 +469,8 @@ int gr_set_mode(screen_mode)
 	canvas_h = h;
 	*grd_curscreen = {};
 	grd_curscreen->set_screen_width_height(w, h);
-	grd_curscreen->sc_aspect = fixdiv(grd_curscreen->get_screen_width() * CGameCfg.AspectX, grd_curscreen->get_screen_height() * CGameCfg.AspectY);
+	/* Every pixel is a square half cell (choose_resolution). */
+	grd_curscreen->sc_aspect = F1_0;
 	gr_init_canvas(grd_curscreen->sc_canvas, canvas_px.get(), bm_mode::linear, w, h);
 	window_update_canvases();
 	gr_set_default_canvas();
@@ -410,6 +489,18 @@ int gr_init()
 		Error("Pedigree needs a terminal: stdin and stdout must be one.");
 	term_up = true;
 	std::atexit(term_shutdown);
+	if (opt.video)
+	{
+		backend = av_backend_find(opt.video);
+		picture = std::max(av_picture_of(backend, opt.symbols), 0);
+	}
+	else
+	{
+		picture = read_saved_picture();
+		backend = av_picture_backend(picture, &opt.symbols);
+		if (!backend)
+			backend = av_picture_backend(picture = 0, &opt.symbols);
+	}
 	av_term_size(&term_cols, &term_rows);
 	find_cell_size();
 	fit_canvas();

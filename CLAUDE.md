@@ -69,6 +69,17 @@ It needs a real tty (test through `script` with `stty cols/rows`, as in
 Aftershock). Tests always pass `-nosound -nomusic` and a scratch `HOME`.
 Pictures, keys, the pilot prompt and the menus work (2026-11-27).
 
+Picture and resolution: Options, Graphics, Picture... lists the pictures
+built in (half blocks, sextants, chafa three ways, caca, Braille); the
+choice is saved as `picture=N` in `~/.d2x-rebirth/pedigree.cfg` and
+`--video=` overrides it. The engine resolution always follows the terminal
+and the picture (`choose_resolution` in term/gr.cpp: square pixels, a whole
+multiple of cols by rows*2, at least 2 for sextants and Braille, between
+320x200 and 1920x1200) and is reapplied on a resize through
+`term_apply_resolution` in menu.cpp. The engine's resolution menu, focus
+grab and original-CD track order are left out of the term build
+(`DXX_NOT_IN_TERM` in menu.cpp).
+
 ## Data pipeline
 
 `tools/pdc` (Python 3 with numpy and Pillow; a build tool, never shipped)

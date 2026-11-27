@@ -30,4 +30,19 @@ void term_pump();
 /* A fatal error: restores the terminal, then prints the message. */
 void term_fatal(const char *message);
 
+/* The engine resolution the terminal and picture want now. */
+void term_resolution(unsigned &w, unsigned &h);
+/* Called from term_pump when the terminal was resized; the engine sets it
+ * to the function that applies term_resolution (menu.cpp). */
+extern void (*term_resolution_hook)();
+
+/* The Picture setting: numbers as in term/av_pictures.h, saved in
+ * pedigree.cfg.  term_set_picture switches the picture at once; the caller
+ * then applies term_resolution. */
+int term_picture();
+bool term_picture_available(int n);
+const char *term_picture_name(int n);
+void term_set_picture(int n);
+constexpr int term_picture_count = 7;
+
 }

@@ -96,6 +96,10 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include <memory>
 #if DXX_USE_TERM
 #include "term/pedigree_term.h"
+/* Pedigree: menu items that mean nothing in a terminal are left out. */
+#define DXX_NOT_IN_TERM(X)
+#else
+#define DXX_NOT_IN_TERM(X)	X
 #endif
 #include <utility>
 
@@ -1684,7 +1688,7 @@ class input_config_menu_items
 	DXX_MENUITEM(VERB, MENU, "Mouse Calibration", opt_ic_mouse)	              \
 	DXX_INPUT_CONFIG_JOYSTICK_AXIS_ITEM(DXX_MENUITEM(VERB, MENU, "Joystick Calibration", opt_ic_joystick))	         \
 	DXX_MENUITEM(VERB, TEXT, "", opt_label_blank_sensitivity_deadzone)	\
-	DXX_MENUITEM(VERB, CHECK, "Keep Keyboard/Mouse focus", opt_ic_grabinput, CGameCfg.Grabinput)	\
+	DXX_NOT_IN_TERM(DXX_MENUITEM(VERB, CHECK, "Keep Keyboard/Mouse focus", opt_ic_grabinput, CGameCfg.Grabinput))	\
 	DXX_MENUITEM(VERB, CHECK, "Mouse FlightSim Indicator", opt_ic_mousefsgauge, PlayerCfg.MouseFSIndicator)	\
 	DXX_MENUITEM(VERB, TEXT, "", opt_label_blank_focus)	\
 	DXX_MENUITEM(VERB, TEXT, "When dead, respawn by pressing:", opt_label_respawn_mode)	\
@@ -1771,8 +1775,10 @@ window_event_result input_config_menu::event_handler(const d_event &event)
 				PlayerCfg.MouseFlightSim = 0;
 			if (citem == opt_mouse_control_flightsim)
 				PlayerCfg.MouseFlightSim = 1;
+#if !DXX_USE_TERM
 			if (citem == opt_ic_grabinput)
 				CGameCfg.Grabinput = items[citem].value;
+#endif
 			if (citem == opt_ic_mousefsgauge)
 				PlayerCfg.MouseFSIndicator = items[citem].value;
 			else if (citem == opt_respawn_any_key)
@@ -2088,8 +2094,92 @@ void hud_config()
 	(void)menu;
 }
 
-#define DXX_GRAPHICS_MENU(VERB)	\
+#if DXX_USE_TERM
+/* Pedigree: gives the engine the resolution the terminal and picture want,
+ * the way the resolution menu applies a new mode.  Runs after a Picture
+ * change and, through term_resolution_hook, after a terminal resize. */
+void term_apply_resolution()
+{
+	unsigned w, h;
+	pedigree::term_resolution(w, h);
+	const screen_mode new_mode{static_cast<uint16_t>(w), static_cast<uint16_t>(h)};
+	if (new_mode == Game_screen_mode && new_mode == grd_curscreen->get_screen_mode())
+		return;
+	newmenu_free_background();
+	Game_screen_mode = new_mode;
+	gr_set_mode(new_mode);
+	if (const auto g = Game_wind)
+	{
+		g->send_event(d_event{event_type::window_activated});
+		if (window_get_front() != g)
+			g->send_event(d_event{event_type::window_deactivated});
+	}
+	game_init_render_sub_buffers(*grd_curcanv, 0, 0, w, h);
+}
+
+[[maybe_unused]] const bool term_resolution_hook_set = (pedigree::term_resolution_hook = term_apply_resolution, true);
+
+/* Pedigree: how the terminal draws the game.  Choosing one switches the
+ * picture at once and gives the engine the resolution that suits it. */
+struct picture_menu_items
+{
+	std::array<newmenu_item, pedigree::term_picture_count> m;
+	std::array<int, pedigree::term_picture_count> number;
+	unsigned count{0}, current{0};
+	picture_menu_items()
+	{
+		const auto now = pedigree::term_picture();
+		for (int n = 0; n < pedigree::term_picture_count; ++n)
+		{
+			if (!pedigree::term_picture_available(n))
+				continue;
+			if (n == now)
+				current = count;
+			number[count] = n;
+			nm_set_item_radio(m[count], pedigree::term_picture_name(n), n == now, 0);
+			++count;
+		}
+	}
+};
+
+struct picture_menu : picture_menu_items, passive_newmenu
+{
+	picture_menu() :
+		passive_newmenu(menu_title{nullptr}, menu_subtitle{"Picture"}, menu_filename{nullptr}, tiny_mode_flag::normal, tab_processing_flag::ignore, adjusted_citem::create(partial_range(m, count), current), grd_curscreen->sc_canvas)
+	{
+	}
+	virtual window_event_result event_handler(const d_event &event) override
+	{
+		if (event.type == event_type::newmenu_selected)
+		{
+			/* Enter picks the picture under the cursor and closes. */
+			const auto citem = static_cast<const d_select_event &>(event).citem;
+			for (unsigned i = 0; i < count; ++i)
+				m[i].value = (std::cmp_equal(i, citem));
+			return window_event_result::close;
+		}
+		if (event.type == event_type::window_close)
+			for (unsigned i = 0; i < count; ++i)
+				if (m[i].value && number[i] != pedigree::term_picture())
+				{
+					pedigree::term_set_picture(number[i]);
+					term_apply_resolution();
+				}
+		return newmenu::event_handler(event);
+	}
+};
+
+/* Pedigree: the terminal sets the size; the player picks the Picture. */
+#define DXX_GRAPHICS_SCREEN_ITEM(VERB)	\
+	DXX_MENUITEM(VERB, MENU, "Picture...", opt_gr_screenres)	\
+
+#else
+#define DXX_GRAPHICS_SCREEN_ITEM(VERB)	\
 	DXX_MENUITEM(VERB, MENU, "Screen resolution...", opt_gr_screenres)	\
+
+#endif
+#define DXX_GRAPHICS_MENU(VERB)	\
+	DXX_GRAPHICS_SCREEN_ITEM(VERB)	\
 	DXX_MENUITEM(VERB, MENU, "HUD Options...", opt_gr_hudmenu)	\
 	DXX_MENUITEM(VERB, SLIDER, TXT_BRIGHTNESS, opt_gr_brightness, gr_palette_get_gamma(), 0, 16)	\
 	DXX_MENUITEM(VERB, TEXT, "", blank1)	\
@@ -2178,7 +2268,11 @@ window_event_result graphics_config_menu::event_handler(const d_event &event)
 		{
 			auto &citem = static_cast<const d_select_event &>(event).citem;
 			if (citem == opt_gr_screenres)
+#if DXX_USE_TERM
+				window_create<picture_menu>();
+#else
 				window_create<screen_resolution_menu>();
+#endif
 			else if (citem == opt_gr_hudmenu)
 				hud_config();
 			return window_event_result::handled;		// stay in menu
@@ -2541,7 +2635,7 @@ namespace {
 
 #if DXX_BUILD_DESCENT == 1
 #define DSX_REDBOOK_PLAYORDER_TEXT	"force mac cd track order"
-#elif DXX_BUILD_DESCENT == 2
+#elif DXX_BUILD_DESCENT == 2 && !DXX_USE_TERM
 #define DSX_REDBOOK_PLAYORDER_TEXT	"force descent ][ cd track order"
 #endif
 
@@ -2614,8 +2708,8 @@ namespace {
 	DXX_SOUND_CD_MUSIC_MENU_ITEM(VERB)	\
 	DXX_SOUND_JUKEBOX_MENU_ITEM(VERB)	\
 	DXX_MENUITEM(VERB, TEXT, "", opt_label_blank1)	\
-	DXX_MENUITEM(VERB, TEXT, DXX_MUSIC_OPTIONS_CD_LABEL DXX_MUSIC_OPTIONS_SEPARATOR_TEXT DXX_MUSIC_OPTIONS_JUKEBOX_LABEL " options:", opt_label_music_options)	\
-	DXX_MENUITEM(VERB, CHECK, DSX_REDBOOK_PLAYORDER_TEXT, opt_sm_redbook_playorder, CGameCfg.OrigTrackOrder)	\
+	DXX_NOT_IN_TERM(DXX_MENUITEM(VERB, TEXT, DXX_MUSIC_OPTIONS_CD_LABEL DXX_MUSIC_OPTIONS_SEPARATOR_TEXT DXX_MUSIC_OPTIONS_JUKEBOX_LABEL " options:", opt_label_music_options))	\
+	DXX_NOT_IN_TERM(DXX_MENUITEM(VERB, CHECK, DSX_REDBOOK_PLAYORDER_TEXT, opt_sm_redbook_playorder, CGameCfg.OrigTrackOrder))	\
 	DXX_SOUND_SDLMIXER_MENU_ITEMS(VERB)	\
 
 class sound_menu_items
@@ -2718,11 +2812,13 @@ window_event_result sound_menu::event_handler(const d_event &event)
 				replay = 1;
 			}
 #endif
+#if !DXX_USE_TERM
 			else if (citem == opt_sm_redbook_playorder)
 			{
 				CGameCfg.OrigTrackOrder = items[citem].value;
 				replay = static_cast<bool>(Game_wind);
 			}
+#endif
 #if DXX_USE_SDLMIXER
 			else if (citem == opt_sm_mtype3_lmplayorder1)
 			{

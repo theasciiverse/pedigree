@@ -15,16 +15,23 @@ from . import palette as P
 FT_COLOR, FT_PROPORTIONAL = 1, 2
 HEADER = 28
 ROWS = 9        # 7 above the baseline, 2 below
-MINCHAR, MAXCHAR = 32, 126
+MINCHAR, MAXCHAR = 32, 134    # 127 to 134: the menus' radio, box and slider
 
 
 def load_glyphs(path):
-    glyphs, cur, rows = {}, None, []
+    glyphs, cur, rows, nogap = {}, None, [], set()
     for line in open(path, encoding="ascii"):
         line = line.rstrip("\n")
         if not line or (cur is None and line.startswith("# ")):
             continue    # the comment block sits above the first glyph
-        if line == "space" or (len(line) == 3 and line[0] == line[2] == "'"):
+        if line.startswith("code "):
+            if cur is not None:
+                glyphs[cur] = rows
+            parts = line.split()
+            cur, rows = chr(int(parts[1])), []
+            if "nogap" in parts:
+                nogap.add(cur)
+        elif line == "space" or (len(line) == 3 and line[0] == line[2] == "'"):
             if cur is not None:
                 glyphs[cur] = rows
             cur, rows = (" " if line == "space" else line[1]), []
@@ -33,13 +40,15 @@ def load_glyphs(path):
     glyphs[cur] = rows
     out = {}
     for ch, rows in glyphs.items():
-        w = max(len(r) for r in rows)
+        w = max(len(r.rstrip(".")) or 1 for r in rows) if ch != " " else len(rows[0])
+        w = max(w, max(len(r) for r in rows)) if ch not in nogap else w
         a = np.zeros((ROWS, w), dtype=bool)
         for y, r in enumerate(rows):
-            for x, c in enumerate(r):
+            for x, c in enumerate(r[:w]):
                 a[y, x] = c == "#"
         out[ch] = a
-    missing = [chr(c) for c in range(MINCHAR, MAXCHAR + 1) if chr(c) not in out]
+    out["nogap"] = nogap
+    missing = [c for c in range(MINCHAR, MAXCHAR + 1) if chr(c) not in out]
     if missing:
         raise ValueError(f"font: glyphs missing: {missing}")
     return out
@@ -50,7 +59,8 @@ def _cells(glyphs, scale, gap):
     cells = []
     for c in range(MINCHAR, MAXCHAR + 1):
         g = glyphs[chr(c)]
-        g = np.pad(g, ((0, 0), (0, gap)))
+        if chr(c) not in glyphs["nogap"]:
+            g = np.pad(g, ((0, 0), (0, gap)))
         cells.append(np.kron(g, np.ones((scale, scale), dtype=bool)))
     return cells
 
