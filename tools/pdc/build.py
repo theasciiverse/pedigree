@@ -75,12 +75,14 @@ def build(out_dir, levels_dir=None):
     pal6 = P.default_palette()
     glyphs = font.load_glyphs(os.path.join(DATA, "fonts", "pedigree5x7.txt"))
     pal = P.build_256(pal6)
-    files = [("default.256", pal), ("groupa.256", pal), ("palette.256", pal)]
+    files = [("default.256", pal), ("groupa.256", pal), ("palette.256", pal), ("credits.256", pal)]
     files += fonts(pal6, glyphs)
     files += pictures(pal6, glyphs)
     files.append(("descent.tex", text.build_tex(os.path.join(DATA, "text", "strings.txt"))))
     with open(os.path.join(DATA, "text", "briefing.txt"), encoding="ascii") as f:
         files.append(("pedigree.tex", f.read().encode("ascii")))     # briefings and ending
+    with open(os.path.join(DATA, "text", "credits.txt"), encoding="ascii") as f:
+        files.append(("credits.tex", f.read().encode("ascii")))      # the credits roll
     pig = tables.Pig()
     ham = tables.Ham()
     wl = walls.Walls(os.path.join(DATA, "walls"), pal6, pig)

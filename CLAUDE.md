@@ -194,6 +194,11 @@ in high resolution, both drawn by art.py), `$D1 brief.pcx 0 0 20 22 272
 bare `$S`, or the last screen runs on past the end of the text. Lines
 40 characters at most.
 
+Credits: `data/text/credits.txt` becomes `credits.tex` (`$` big, `*`
+heading, `;` comment), rolled by the main menu's Credits and after the
+ending, over `stars.pcx` with the `credits.256` palette. Without it the
+Credits item aborted the game.
+
 Campaign so far (2026-11-27): level01 First Light, level02 Deep Seam
 (gold gallery, wasp nests, two brutes at the reactor hall), level03
 Greywell (two moss cave loops, the reactor in a grotto above), level04

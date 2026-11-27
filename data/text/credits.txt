@@ -1,0 +1,33 @@
+; The credits roll (the engine's credits.tex): $ big, * heading, ; comment.
+$PEDIGREE
+an Asciiverse game
+
+
+*ENGINE
+DXX-Rebirth
+by the DXX-Rebirth team
+
+
+*WALLS
+Nicolas Burri
+d2xx-ai-textures, CC0
+
+
+*SHIPS, ROBOTS AND MACHINES
+Kenney
+Space Kit, CC0
+
+
+*MUSIC
+Juhani Junkala
+5 Action Chiptunes, CC0
+
+
+*MADE FOR PEDIGREE
+the levels and the story,
+the sounds and the sprites,
+the fonts, the data compiler
+and the terminal frontend
+
+
+*THANK YOU FOR PLAYING
