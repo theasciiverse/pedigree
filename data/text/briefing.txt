@@ -65,9 +65,40 @@ $S3
 $Zbrief.pcx
 $D1 brief.pcx 0 0 20 22 272 166
 $C6
+GREYWELL
+$C2
+The moss caves below Deep Seam.
+
+The old well shafts ran through here
+before the guild dug deeper. Water seeps
+through the rock and the moss grows
+thick and green; the robots use the
+caves as a way down to the furnaces.
+
+A reactor in a grotto above the east
+cave keeps their lifts running.
+$P
+$C6
+ORDERS
+$C2
+From the start, a gallery runs left and
+right to two cave loops. A door at the
+top joins them.
+
+Climb into the grotto above the east
+loop and destroy the reactor. The locked
+door on its north side opens on the
+exit.
+
+One miner hides in a niche in the west
+loop. The other is up in the grotto.
+$S4
+$Zbrief.pcx
+$D1 brief.pcx 0 0 20 22 272 166
+$C6
 THE FURNACE
 $C2
-The smelter works, below Deep Seam.
+The smelter works, below Greywell.
 
 The orders came up from the furnaces.
 The robots here keep the smelter
@@ -95,7 +126,7 @@ A miner is hiding by the corridor, and
 one more up in the corner of the hall.
 Off the hall's west side a moss cave
 holds a box of missiles.
-$S4
+$S5
 $Zbrief.pcx
 $D1 brief.pcx 0 0 20 22 272 166
 $C6
@@ -129,7 +160,7 @@ Destroy the Foreman. Its death opens the
 way out. Three miners are still in the
 works; take them with you, and leave
 fast.
-$S5
+$S6
 $Zbrief.pcx
 $D1 brief.pcx 0 0 20 22 272 166
 $C6

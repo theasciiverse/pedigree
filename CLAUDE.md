@@ -196,8 +196,9 @@ bare `$S`, or the last screen runs on past the end of the text. Lines
 
 Campaign so far (2026-11-27): level01 First Light, level02 Deep Seam
 (gold gallery, wasp nests, two brutes at the reactor hall), level03
+Greywell (two moss cave loops, the reactor in a grotto above), level04
 The Furnace (works corridor, a two-high lava hall, the reactor beyond),
-level04 Foreman's Hall (the Spray Gun and Seekers on two branches, a gallery
+level05 Foreman's Hall (the Spray Gun and Seekers on two branches, a gallery
 with an energy station and a repair bay, the Foreman in a red hall);
 `python3 -m tools.pdc.check` says what each level holds and whether
 every cube and the exit can be reached; every
