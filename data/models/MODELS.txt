@@ -1,6 +1,6 @@
 # Models from free sets, converted by tools/pdc/objmodel.py.
 # slot  file  radius  face-budget  options
-# Slots: 0 the player's ship, 1 drone, 4 wasp, 5 brute, 6 sentry, 7 to 11 scenery (2 and 3,
+# Slots: 0 the player's ship, 1 drone, 4 wasp, 5 brute, 6 sentry, 7 to 11 scenery, 12 the Foreman (2 and 3,
 # the reactor and its wreck, are drawn by code in model.py).
 # Options: tint=MATERIAL:r,g,b (repaint a material), floor=1 (stands on
 # the floor of its cube), yaw=DEGREES, linear=1 (Blender colours).
@@ -19,3 +19,5 @@
 9 kenney-space-kit/machine_wireless.obj 5.5 300
 10 kenney-space-kit/rock_largeA.obj 7.0 300 tint=rock:0.45,0.4,0.36 tint=rockTrack:0.35,0.3,0.27
 11 kenney-space-kit/machine_barrelLarge.obj 6.0 300
+# The Foreman (boss, level marker F):
+12 kenney-space-kit/craft_miner.obj 11.0 400 tint=metalRed:0.8,0.12,0.1 tint=metal:0.35,0.33,0.36

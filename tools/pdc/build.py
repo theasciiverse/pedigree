@@ -84,7 +84,7 @@ def build(out_dir, levels_dir=None):
     wl.add(pig, "mendpad", stations.repair(pal6), light=0.6)
     door_tex = [wl.add(pig, f"door{i:02d}", f) for i, f in enumerate(doors.frames(pal6))]
     ham.models = [model.player_ship(), model.drone(), model.reactor(), model.reactor_wreck(),
-                  model.wasp(), model.brute(), model.drone()] + [model.drone()] * 5
+                  model.wasp(), model.brute(), model.drone()] + [model.drone()] * 6
     for slot, m in objmodel.load_manifest(os.path.join(DATA, "models", "MODELS.txt")).items():
         ham.models[slot] = m
     ham.dead_models = {2: 3}
@@ -99,8 +99,9 @@ def build(out_dir, levels_dir=None):
         size = 0.85 * float(np.linalg.norm(pts, axis=1).max())
         scenery[marker] = (slot, half, size, shields)
     ham.player_ship["expl_vclip"] = combat.V_BIG_PLAYER_EXPL
+    # Gun points: the engine refuses one more than 5 units from the centre.
     ham.player_ship["gun_points"] = [
-        (-2.0, -0.3, 2.5), (2.0, -0.3, 2.5), (-1.2, -0.6, 2.5), (1.2, -0.6, 2.5),
+        (-1.3, -0.6, 3.8), (1.3, -0.6, 3.8), (-1.2, -0.6, 2.5), (1.2, -0.6, 2.5),
         (-1.5, -0.8, 1.5), (1.5, -0.8, 1.5), (0.0, -0.5, 3.0), (0.0, -0.9, -1.5)]
     ham.player_ship["model"] = 0
     samples, table = sounds.build()

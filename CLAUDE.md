@@ -122,7 +122,7 @@ The engine looks for `pedigree.hog` and the built-in campaign
   one 20-unit cube per character, its letter the wall set (`g b u r o m`,
   upper case adds a ceiling lamp), `@` the start facing up the page.
   Static light is computed per corner from the lamps. Markers: `*` a
-  drone, `^` a wasp, `#` a brute, `$` a sentry turret (never moves; robots turn toward the start), `&` the reactor (120 shields, set in the level header), `+`
+  drone, `^` a wasp, `#` a brute, `$` a sentry turret (never moves; robots turn toward the start), `F` the Foreman (the boss), `&` the reactor (120 shields, set in the level header), `+`
   shield boost, `%` energy, `!` four missiles, `W` the Spray Gun, `?`
   four Seeker missiles. `=` is a cube with an
   auto-closing sliding door on each open side, `L` the same locked until
@@ -179,7 +179,16 @@ Campaign so far (2026-11-27): level01 First Light, level02 Deep Seam
 `data/levels/*.txt` becomes a level of `pedigree.mn2`, in name order.
 Robots: drone (model 1), wasp (model 4, fast, rapid stings, weapon 10),
 brute (model 5, slow, 60 shields, two guns, heavy bolts, weapon 24,
-drops a shield boost half the time).
+drops a shield boost half the time), sentry (model 6), and the boss, the
+Foreman (model 12, Kenney's craft_miner, 260 shields, three guns firing
+drill bolts, weapon 26). The boss is the engine's boss type 1: it cloaks
+and teleports when hurt, makes the player invulnerable while it dies,
+and its death works like the reactor's (countdown, `L` doors open); the
+engine removes a reactor from a level that has a boss. D2 boss types
+(21 and up) spew the original's robot numbers, so never use them. A
+robot's shields come from its robot table entry, not from the level.
+A robot's second weapon (weapon2) made ours fire almost every frame
+(the engine's pacing expects firing animations), so robots use one.
 
 First flight 2026-11-27: `level01.txt` ("First Light", 54 cubes, a metal
 start room, rock tunnels, a shaft up to a cavern) loads, renders and
@@ -209,7 +218,10 @@ Testing: `PEDIGREE_FRAME=path.ppm` makes the game keep its latest frame
 as a PPM. `PEDIGREE_DEBUG=path` appends every key event the terminal
 layer gives the engine and, four times a second, the ship's position,
 orientation, segment, thrust and control state, shields (`sh=`) and
-energy (`en=`) (term/gr.cpp). When
+energy (`en=`) (term/gr.cpp), and every hit on the player (`hurt N by
+type T id I`, collide.cpp). `PEDIGREE_FRAMES=dir` keeps a numbered PPM
+every half second, for looking at a fight afterwards. Player gun points
+more than 5 units from the ship's centre never fire (laser.cpp). When
 driving it through `script`, the input pipe closing at the end arrives as
 Ctrl-D (fire plus slide right); a key sent in the same instant as the
 Enter that starts the game can be lost. Drive it through `script` with keys piped in, e.g.

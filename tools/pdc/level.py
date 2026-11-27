@@ -11,7 +11,7 @@ characters; every character that is not a space or '.' is an open cube,
 
 Upper case is the same with a lamp in the ceiling. '@' is the start: a
 metal cube, facing up the page. Markers sit in a cube made like its
-neighbours: '*' a drone, '^' a wasp, '#' a brute, '$' a sentry turret, '&' the reactor, '+' a shield boost, '%' an
+neighbours: '*' a drone, '^' a wasp, '#' a brute, '$' a sentry turret, 'F' the Foreman (the boss; a level with it needs no reactor), '&' the reactor, '+' a shield boost, '%' an
 energy boost, '!' four Impact missiles, 'W' the Spray Gun, '?' four Seeker
 missiles, '0' to '4' scenery standing on
 the floor (barrels and a big tank blow up when shot; a generator, a
@@ -303,7 +303,8 @@ class Level:
     ROBOTS = {"*": (0, 1, 3.6, 16.0, 4.0, 0.5),
               "^": (1, 4, 2.8, 7.0, 1.5, 0.35),
               "#": (2, 5, 5.5, 60.0, 12.0, 0.8),
-              "$": (3, 6, 5.0, 30.0, 100.0, 1.0)}
+              "$": (3, 6, 5.0, 30.0, 100.0, 1.0),
+              "F": (4, 12, 9.5, 260.0, 40.0, 0.9)}
     STILL = "$"                         # robots that never move (AIB_STILL)
 
     def robot(self, c):

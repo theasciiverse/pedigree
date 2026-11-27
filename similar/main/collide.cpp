@@ -2198,6 +2198,17 @@ void apply_damage_to_player(object &playerobj, const icobjptridx_t killer, const
 	//be a mirror of the value in the Player structure.
 
 	if (get_player_id(playerobj) == Player_num) {		//is this the local player?
+#if DXX_USE_TERM
+		/* Pedigree: PEDIGREE_DEBUG logs every hit on the player. */
+		if (const char *const dbg = getenv("PEDIGREE_DEBUG"))
+			if (FILE *f = fopen(dbg, "a"))
+			{
+				fprintf(f, "hurt %d by type %d id %d\n", damage >> 16,
+					killer != object_none ? underlying_value(killer->type) : -1,
+					killer != object_none ? killer->id : -1);
+				fclose(f);
+			}
+#endif
 		PALETTE_FLASH_ADD(f2i(damage)*4,-f2i(damage/2),-f2i(damage/2));	//flash red
 		if (playerobj.shields < 0)
 		{

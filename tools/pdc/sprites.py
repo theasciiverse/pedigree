@@ -82,17 +82,17 @@ def flash(n, frames, colour):
 
 
 def sparkle(n, frames, colour=(0.4, 0.7, 1.0)):
-    """Warp-in: a few sparks drifting outward. It is drawn around the
-    ship, so from the cockpit it must stay sparse."""
+    """Warp-in: a ring of sparks bursting outward. It is drawn around the
+    ship, so it starts near the edge: from the cockpit it is off screen."""
     rng = np.random.default_rng(17)
     ang = rng.uniform(0, 2 * math.pi, 14)
-    rad = rng.uniform(0.1, 0.4, 14)
+    rad = rng.uniform(0.6, 0.75, 14)
     out = []
     for f in range(frames):
         p = f / max(frames - 1, 1)
         a = np.zeros((n, n, 4))
         for t, r0 in zip(ang, rad):
-            r = r0 + 0.55 * p
+            r = r0 + 0.3 * p
             x = int(round((n - 1) / 2 + r * (n / 2) * math.cos(t)))
             y = int(round((n - 1) / 2 + r * (n / 2) * math.sin(t)))
             if 0 <= x < n and 0 <= y < n:

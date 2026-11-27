@@ -454,6 +454,26 @@ void gr_flip()
 			fwrite(rgb.data(), 1, rgb.size(), f);
 			fclose(f);
 		}
+	/* PEDIGREE_FRAMES=dir: also keep a numbered frame every half second. */
+	static const char *const frames_dir = getenv("PEDIGREE_FRAMES");
+	if (frames_dir)
+	{
+		static fix64 last_kept;
+		static unsigned kept;
+		const fix64 now = timer_query();
+		if (now - last_kept >= F1_0 / 2)
+		{
+			last_kept = now;
+			char name[4096];
+			snprintf(name, sizeof(name), "%s/%04u.ppm", frames_dir, kept++);
+			if (FILE *f = fopen(name, "wb"))
+			{
+				fprintf(f, "P6\n%u %u\n255\n", unsigned{canvas_w}, unsigned{canvas_h});
+				fwrite(rgb.data(), 1, rgb.size(), f);
+				fclose(f);
+			}
+		}
+	}
 }
 
 int gr_check_fullscreen()

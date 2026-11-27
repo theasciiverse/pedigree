@@ -47,6 +47,7 @@ W_REACTOR = 6
 W_WASP = 10
 W_BRUTE = 24
 W_SENTRY = 25
+W_FOREMAN = 26
 
 NONE8 = 0xFF
 
@@ -100,7 +101,7 @@ def robot_record(r):
     out += bytes(8)                                             # gun submodels
     out += struct.pack("<hhhh", r["exp1"], r["exp1_sound"], r["exp2"], r["exp2_sound"])
     cid, ccount, cprob = r.get("contains", (0, 0, 0))     # power-up it may drop
-    out += struct.pack("<BBBBBbBb", r["weapon"], NONE8, len(r["guns"]),
+    out += struct.pack("<BBBBBbBb", r["weapon"], r.get("weapon2", NONE8), len(r["guns"]),
                        cid, ccount, cprob, 7 if ccount else 0, 0)
     out += struct.pack("<hbb", r["score"], 0, 0)
     out += struct.pack("<iiii", fx(r["light"]), fx(r["strength"]), fx(r["mass"]), fx(r["drag"]))
@@ -109,9 +110,11 @@ def robot_record(r):
     out += struct.pack("<5b", *r["rapidfire"]) + struct.pack("<5b", *r["evade"])
     out += struct.pack("<bb", 0, r.get("attack", 0))           # cloak, attack type
     out += bytes([r["see_sound"], NONE8, NONE8, NONE8])         # see/attack/claw/taunt
-    out += bytes(8)                                             # boss .. death roll
+    # boss, companion, smart blobs, energy blobs, thief, pursuit, lightcast, death roll
+    out += struct.pack("<8B", r.get("boss", 0), 0, 0, r.get("energy_blobs", 0), 0, 0, 0,
+                       r.get("death_roll", 0))
     out += struct.pack("<B3x", 0)                               # flags
-    out += struct.pack("<BBBB", NONE8, 0, r["behavior"], r["aim"])
+    out += struct.pack("<BBBB", r.get("deathroll_sound", NONE8), 0, r["behavior"], r["aim"])
     out += bytes(9 * 5 * 4)                                     # no joint animation
     out += struct.pack("<I", 0xABCD)
     return out
@@ -193,7 +196,25 @@ SENTRY = dict(DRONE,
     behavior=0x80,                           # AIB_STILL: turns and fires, never moves
 )
 
-ROBOTS = [DRONE, WASP, BRUTE, SENTRY]
+# The Foreman: a mining rig gone rogue, the first boss. Boss type 1 (the
+# engine's simplest): it cloaks and jumps about the mine when hurt, and
+# its death opens the way out like a reactor's. Three guns fire drill
+# bolts. (A second weapon type, weapon2, made it fire nearly every frame:
+# the engine paces weapon2 for robots whose firing animation it waits on,
+# and ours have none.)
+FOREMAN = dict(DRONE,
+    model=12, guns="boss", weapon=W_FOREMAN, score=5000,
+    light=1.0, strength=260.0, mass=40.0, drag=0.9,
+    fov=[-0.3] * NDL,                        # sees nearly all round
+    firing_wait=[2.4, 2.0, 1.7, 1.4, 1.2],
+    turn_time=[1.6, 1.4, 1.2, 1.0, 0.9],
+    max_speed=[14, 17, 20, 24, 28],
+    circle=[50, 45, 40, 35, 30],
+    rapidfire=[0, 0, 1, 1, 2], evade=[1, 1, 2, 2, 3], aim=200,
+    boss=1, death_roll=6, deathroll_sound=SND.S_EXPL_BIG, energy_blobs=0,
+)
+
+ROBOTS = [DRONE, WASP, BRUTE, SENTRY, FOREMAN]
 
 
 def gun_points(style, pts):
@@ -203,6 +224,9 @@ def gun_points(style, pts):
     mid_y = (lo[1] + hi[1]) / 2
     if style == "pair":
         return [(-0.6 * hi[0], mid_y, 0.8 * hi[2]), (0.6 * hi[0], mid_y, 0.8 * hi[2])]
+    if style == "boss":
+        return [(0.0, hi[1] * 0.6, 0.9 * hi[2]),
+                (-0.7 * hi[0], mid_y, 0.95 * hi[2]), (0.7 * hi[0], mid_y, 0.95 * hi[2])]
     if style == "turret":
         return [(0.0, lo[1] + 0.75 * (hi[1] - lo[1]), hi[2])]
     return [(0.0, mid_y, 0.95 * hi[2])]
@@ -213,14 +237,14 @@ def build(pig, pal6, ham, model_points):
     def frames(name, imgs):
         return [pig.add(f"{name}{i:02d}", S.to_idx(a, pal6), flags=1) for i, a in enumerate(imgs)]
 
-    small = frames("exps", S.explosion(32, 8, seed=3))
-    big = frames("expb", S.explosion(48, 10, seed=7))
+    small = frames("exps", S.explosion(48, 8, seed=3))
+    big = frames("expb", S.explosion(64, 10, seed=7))
     hit = frames("hitp", S.explosion(24, 5, seed=5, hot=(1, 1, 1), mid=(0.6, 0.8, 1.0),
                                      smoke=(0.3, 0.35, 0.5)))
     spark = frames("sprk", S.explosion(16, 4, seed=9, hot=(1, 1, 0.8), mid=(1, 0.8, 0.3)))
     pflash = frames("flp", S.flash(16, 3, (0.3, 1.0, 0.6)))
     dflash = frames("fld", S.flash(16, 3, (1.0, 0.3, 0.2)))
-    appear = frames("warp", S.sparkle(32, 10))
+    appear = frames("warp", S.sparkle(64, 10))
     podf = frames("pod", S.pod(16, 8))
 
     v = [vclip_record(small, 0.8, light=0.8)] * N_VCLIPS
@@ -244,9 +268,9 @@ def build(pig, pal6, ham, model_points):
     def shot(name, n, core, rim):
         return pig.add(name, S.to_idx(S.glow(n, core, rim), pal6), flags=1)
 
-    pulse = dict(bitmap=shot("bpulse", 12, (1, 1, 1), (0.2, 1.0, 0.5)), blob=0.9,
+    pulse = dict(bitmap=shot("bpulse", 12, (1, 1, 1), (0.2, 1.0, 0.5)), blob=0.6,
                  flash_vclip=V_PULSE_FLASH, flash_sound=SND.LASER_FIRED, energy=0.5, fire_wait=0.22, strength=4.0,
-                 speed=140.0, lifetime=2.5, light=0.6, flash_size=1.4)
+                 speed=140.0, lifetime=2.5, light=0.6, flash_size=0.7)
     drone = dict(bitmap=shot("bdrone", 12, (1, 1, 0.8), (1.0, 0.25, 0.15)), blob=1.1,
                  flash_vclip=V_DRONE_FLASH, flash_sound=SND.S_DRONE_FIRE, strength=[3, 4, 5, 6, 7],
                  speed=[50, 60, 70, 80, 90], lifetime=4.0, light=0.5, flash_size=1.4)
@@ -265,9 +289,9 @@ def build(pig, pal6, ham, model_points):
     w[W_FLARE] = weapon_record(flare)
     # The Spray Gun: the engine fires three of these per shot, fanned out
     # side to side and up and down in turn.
-    spray = dict(bitmap=shot("bspray", 10, (1, 1, 0.9), (0.7, 1.0, 0.2)), blob=0.8,
+    spray = dict(bitmap=shot("bspray", 10, (1, 1, 0.9), (0.7, 1.0, 0.2)), blob=0.55,
                  flash_vclip=V_PULSE_FLASH, flash_sound=SND.S_SPRAY, energy=0.6, fire_wait=0.25,
-                 strength=3.0, speed=120.0, lifetime=2.0, light=0.5, flash_size=1.2)
+                 strength=3.0, speed=120.0, lifetime=2.0, light=0.5, flash_size=0.7)
     w[W_SPRAY] = weapon_record(spray)
     seeker = dict(impact, bitmap=shot("bseeker", 16, (1, 0.9, 1), (1.0, 0.3, 0.85)),
                   homing=1, strength=26.0, speed=70.0, lifetime=7.0, thrust=0.0)
@@ -294,6 +318,10 @@ def build(pig, pal6, ham, model_points):
                        lifetime=4.0, light=0.6, flash_size=1.4)
     w[W_SENTRY] = weapon_record(sentry_shot)
     w[W_BRUTE] = weapon_record(heavy)
+    drill = dict(heavy, bitmap=shot("bdrill", 16, (1, 1, 0.9), (1.0, 0.25, 0.1)), blob=1.8,
+                 strength=[3, 4, 5, 6, 8], speed=[50, 56, 62, 70, 78], damage_radius=0.0,
+                 impact=3.0)
+    w[W_FOREMAN] = weapon_record(drill)
     ham.weapons = w
 
     ham.robots = [robot_record(dict(r, guns=gun_points(r["guns"], model_points[r["model"]])))
