@@ -49,8 +49,14 @@ This folder is a git repo on DXX-Rebirth (remote `upstream`, full history;
   through the palette to RGB and into `av_render_submit`. Terminal keys are
   pushed into SDL's queue as key events, so the engine's own key handling is
   untouched. SDL2 runs on its dummy video driver (no window) for sound,
-  timing and events. `term/av_overlay.c` is empty for now (text HUD and
-  menus come next).
+  timing and events. `term/av_overlay.c` draws the status line, the
+  bottom row kept out of the picture: shields, energy, gun, missiles,
+  miners, invulnerability, the countdown, spare ships and score in real
+  terminal text. gauges.cpp reports them while drawing the HUD
+  (`term/pedigree_hud.h`) and no longer draws its own corner text in the
+  term build; gr_flip hands each frame's report over, so menus and
+  briefings leave the bar empty. Text menus over the picture are not
+  done yet.
 - Engine hooks, each marked `Pedigree:` and behind `DXX_USE_TERM`: `main`
   strips our options (`--video=`, `--symbols=`), `event_poll` pumps the
   terminal first, and the console never prints to stdout (stdout is the
@@ -273,7 +279,9 @@ with keys on a schedule (a new pilot, New game, first level,
 difficulty; briefings and score screens then want Enter or Space) in a
 fresh HOME, inside a 2 GB memory cap, and leaves frames, the last frame
 and the debug log in OUT; `tools/test/sheet.py` lays frames side by
-side. Always run the game in tests through it, or another memory cap: a
+side, and `tools/test/screen.py OUT/out.txt screen.png` replays the
+recorded terminal stream into a picture of the whole screen (picture
+plus status line; the frames hold only the engine's canvas). Always run the game in tests through it, or another memory cap: a
 runaway quit loop once took the whole machine down (2026-11-27). When
 driving it through `script`, the input pipe closing at the end arrives as
 Ctrl-D (fire plus slide right); a key sent in the same instant as the

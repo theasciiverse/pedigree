@@ -65,6 +65,15 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "compiler-range_for.h"
 #include "d_levelstate.h"
 #include <utility>
+#if DXX_USE_TERM
+#include <cstring>
+#include "pedigree_hud.h"
+#include "gameseq.h"
+/* Pedigree: the terminal build shows shields, energy, the weapons, lives
+ * and score on a status line of real text (term/av_overlay.c) instead of
+ * the corner text drawn here. */
+static pedigree_hud term_hud;
+#endif
 
 /* Pedigree: our digits are all one width; glyph 132 is the slider's end. */
 #if DXX_USE_TERM
@@ -1915,20 +1924,28 @@ static void hud_show_weapons(grs_canvas &canvas, const object &plrobj, const grs
 		}
 
 		const auto &&bmwx = canvas.cv_bitmap.bm_w - fspacx(1);
+#if DXX_USE_TERM
+		std::snprintf(term_hud.primary, sizeof(term_hud.primary), "%s", disp_primary_weapon_name);
+#else
 		{
 			const auto &&[w, h] = gr_get_string_size(game_font, disp_primary_weapon_name);
 		gr_string(canvas, game_font, bmwx - w, y - (line_spacing * 2), disp_primary_weapon_name, w, h);
 		}
+#endif
 		const char *disp_secondary_weapon_name;
 
 		auto &Secondary_weapon = player_info.Secondary_weapon;
 		disp_secondary_weapon_name = SECONDARY_WEAPON_NAMES_VERY_SHORT(Secondary_weapon);
 
 		snprintf(weapon_str, sizeof(weapon_str), "%s %u", disp_secondary_weapon_name, player_info.secondary_ammo[Secondary_weapon]);
+#if DXX_USE_TERM
+		std::snprintf(term_hud.secondary, sizeof(term_hud.secondary), "%s", weapon_str);
+#else
 		{
 			const auto &&[w, h] = gr_get_string_size(game_font, weapon_str);
 		gr_string(canvas, game_font, bmwx - w, y - line_spacing, weapon_str, w, h);
 		}
+#endif
 
 		show_bomb_count(canvas, player_info, bmwx, y - (line_spacing * 3), -1, 1, 1);
 	}
@@ -3905,7 +3922,7 @@ void draw_hud(const d_robot_info_array &Robot_info, grs_canvas &canvas, const ob
 		}
 
 	//	Show score so long as not in rearview
-	if (!Rear_view && PlayerCfg.CockpitMode[1] != cockpit_mode_t::rear_view && PlayerCfg.CockpitMode[1] != cockpit_mode_t::status_bar)
+	if (!DXX_USE_TERM && !Rear_view && PlayerCfg.CockpitMode[1] != cockpit_mode_t::rear_view && PlayerCfg.CockpitMode[1] != cockpit_mode_t::status_bar)
 	{
 		hud_show_score(canvas, player_info, Game_mode);
 		if (score_time)
@@ -3932,10 +3949,13 @@ void draw_hud(const d_robot_info_array &Robot_info, grs_canvas &canvas, const ob
 			const auto &&line_spacing = LINE_SPACING(game_font, game_font);
 			const unsigned base_y = canvas.cv_bitmap.bm_h - (+(Game_mode & GM_MULTI) ? (line_spacing * (5 + (N_players > 3))) : line_spacing);
 			unsigned current_y = base_y;
+			if (!DXX_USE_TERM)
+			{
 			hud_show_energy(canvas, player_info, game_font, current_y);
 			current_y -= line_spacing;
 			hud_show_shield(canvas, plrobj, game_font, current_y);
 			current_y -= line_spacing;
+			}
 #if DXX_BUILD_DESCENT == 2
 			hud_show_afterburner(canvas, player_info, game_font, current_y);
 			current_y -= line_spacing;
@@ -3971,7 +3991,27 @@ void draw_hud(const d_robot_info_array &Robot_info, grs_canvas &canvas, const ob
 #endif
 		HUD_render_message_frame(canvas);
 
-		if (PlayerCfg.CockpitMode[1] != cockpit_mode_t::status_bar)
+#if DXX_USE_TERM
+		if (PlayerCfg.CockpitMode[1] == cockpit_mode_t::full_screen)
+		{
+			term_hud.shields = std::max(f2ir(plrobj.shields), 0);
+			term_hud.energy = std::max(f2ir(player_info.energy), 0);
+			term_hud.lives = std::max(get_local_player().lives - 1, 0);
+			term_hud.score = player_info.mission.score;
+			const unsigned aboard = player_info.mission.hostages_on_board;
+			const unsigned total = LevelUniqueObjectState.total_hostages;
+			term_hud.miners_aboard = aboard;
+			term_hud.miners_left = total > aboard ? total - aboard : 0;
+			auto &cc = LevelUniqueObjectState.ControlCenterState;
+			term_hud.countdown = cc.Control_center_destroyed ? cc.Countdown_seconds_left : -1;
+			term_hud.invulnerable = +(player_info.powerup_flags & player_flag::invulnerable)
+				? static_cast<int>((player_info.invulnerable_time + INVULNERABLE_TIME_MAX - GameTime64) / F1_0)
+				: 0;
+			std::snprintf(term_hud.level, sizeof(term_hud.level), "%s", static_cast<const char *>(Current_level_name));
+			pedigree_hud_report(&term_hud);
+		}
+#endif
+		if (!DXX_USE_TERM && PlayerCfg.CockpitMode[1] != cockpit_mode_t::status_bar)
 			hud_show_lives(hudctx, HUD_SCALE_AR(grd_curscreen->get_screen_width(), grd_curscreen->get_screen_height(), multires_gauge_graphic), player_info, +(Game_mode & GM_MULTI));
 		if (+(Game_mode & GM_MULTI) && Show_kill_list != show_kill_list_mode::None)
 			hud_show_kill_list(vcobjptr, canvas, Game_mode);

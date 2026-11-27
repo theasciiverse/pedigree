@@ -42,6 +42,8 @@
 
 extern "C" {
 #include "av_keys.h"
+#include "av_overlay.h"
+#include "pedigree_hud.h"
 #include "av_pictures.h"
 #include "av_render.h"
 #include "av_term.h"
@@ -100,7 +102,11 @@ void fit_canvas()
 	cfg.symbols = opt.symbols;
 	cfg.color = opt.color;
 	cfg.cols = std::max(term_cols, 1);
-	cfg.rows = std::max(term_rows, 1);
+	/* The bottom row is the status line (av_overlay.c): the half-block
+	 * family leaves it out of the picture itself, other pictures are made
+	 * a row shorter. */
+	const int reserve = backend && !av_half_family(backend) ? av_overlay_reserved_rows() : 0;
+	cfg.rows = std::max(term_rows - reserve, 1);
 	cfg.cell_w = cw;
 	cfg.cell_h = ch;
 	cfg.origin_col = 1;
@@ -128,7 +134,8 @@ void find_cell_size()
  * at most 1920x1200, where the software renderer gets slow. */
 void choose_resolution(unsigned &w, unsigned &h)
 {
-	const unsigned gw = std::max(cfg.cols, 1), gh = std::max(cfg.rows, 1) * 2;
+	const int picture_rows = cfg.rows - (backend && av_half_family(backend) ? av_overlay_reserved_rows() : 0);
+	const unsigned gw = std::max(cfg.cols, 1), gh = std::max(picture_rows, 1) * 2;
 	const unsigned kmin = (backend == &av_backend_half) ? 1 : 2;
 	unsigned k = kmin;
 	while (gw * k < 320 || gh * k < 200)
@@ -457,6 +464,7 @@ void gr_flip()
 		*dst++ = c >> 8;
 		*dst++ = c;
 	}
+	pedigree_hud_frame_done();
 	av_render_submit(rgb.data(), canvas_w, canvas_h, canvas_w * 3);
 	/* PEDIGREE_FRAME=path: keep the latest frame as a PPM, for tests. */
 	static const char *const frame_path = getenv("PEDIGREE_FRAME");

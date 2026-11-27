@@ -1,0 +1,104 @@
+"""Replay a recorded terminal stream (keyrun.sh's out.txt) into a cell grid
+and draw it: what the player's terminal showed at the end, status line and
+all, which the engine's own frames (PEDIGREE_FRAMES) do not include.
+
+    python3 tools/test/screen.py OUT/out.txt screen.png [COLS ROWS]
+
+Understands what our frontend sends: cursor moves, 24-bit colours, reset,
+and characters; half blocks (U+2580) are drawn as two colours, any other
+character as text in a plain font.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+import re
+import sys
+
+from PIL import Image, ImageDraw
+
+CSI = re.compile(rb"\x1b\[([0-9;?]*)([A-Za-z])")
+
+
+def replay(data, cols, rows):
+    grid = [[(" ", (200, 200, 200), (0, 0, 0)) for _ in range(cols)] for _ in range(rows)]
+    r = c = 0
+    fg, bg = (200, 200, 200), (0, 0, 0)
+    i, n = 0, len(data)
+    text = data.decode("utf-8", errors="replace")
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\x1b" and i + 1 < n and text[i + 1] == "[":
+            m = re.match(r"\x1b\[([0-9;?]*)([A-Za-z])", text[i:])
+            if not m:
+                i += 1
+                continue
+            args, cmd = m.group(1), m.group(2)
+            i += m.end()
+            if cmd == "H":
+                p = [int(x) if x else 1 for x in args.split(";")] if args else [1, 1]
+                r, c = p[0] - 1, (p[1] if len(p) > 1 else 1) - 1
+            elif cmd == "m":
+                p = [int(x) for x in args.split(";") if x.isdigit()] or [0]
+                k = 0
+                while k < len(p):
+                    if p[k] == 0:
+                        fg, bg = (200, 200, 200), (0, 0, 0)
+                    elif p[k] in (38, 48) and k + 4 < len(p) + 0 and p[k + 1] == 2:
+                        col = tuple(p[k + 2:k + 5])
+                        if p[k] == 38:
+                            fg = col
+                        else:
+                            bg = col
+                        k += 4
+                    k += 1
+            elif cmd == "C":
+                c += int(args or 1)
+            continue
+        if ch == "\x1b":
+            i += 1
+            continue
+        if ch in "\r\n":
+            if ch == "\n":
+                r += 1
+            else:
+                c = 0
+            i += 1
+            continue
+        if 0 <= r < rows and 0 <= c < cols:
+            grid[r][c] = (ch, fg, bg)
+        c += 1
+        i += 1
+    return grid
+
+
+def draw(grid, out, cw=8, chh=16):
+    rows, cols = len(grid), len(grid[0])
+    im = Image.new("RGB", (cols * cw, rows * chh))
+    d = ImageDraw.Draw(im)
+    for r, line in enumerate(grid):
+        for c, (ch, fg, bg) in enumerate(line):
+            x, y = c * cw, r * chh
+            if ch == "▀":
+                d.rectangle([x, y, x + cw - 1, y + chh // 2 - 1], fill=fg)
+                d.rectangle([x, y + chh // 2, x + cw - 1, y + chh - 1], fill=bg)
+            else:
+                d.rectangle([x, y, x + cw - 1, y + chh - 1], fill=bg)
+                if ch.strip():
+                    d.text((x, y + 2), ch, fill=fg)
+    im.save(out)
+
+
+def main():
+    path, out = sys.argv[1], sys.argv[2]
+    cols = int(sys.argv[3]) if len(sys.argv) > 3 else 100
+    rows = int(sys.argv[4]) if len(sys.argv) > 4 else 30
+    with open(path, "rb") as f:
+        data = f.read()
+    # The last few frames are enough: start after a late clear or home.
+    cut = max(0, len(data) - 3_000_000)
+    draw(replay(data[cut:], cols, rows), out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
