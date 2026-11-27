@@ -100,3 +100,41 @@ def pod(n, frames, colour=(0.3, 1.0, 0.8)):
         a[edge, :3] = np.array(colour) * 0.6
         out.append(a)
     return out
+
+
+def miner(n, frames):
+    """A trapped miner waving for pick-up: orange overalls, a yellow
+    helmet with its lamp lit, one arm going up and down."""
+    out = []
+    orange, dark = np.array([0.95, 0.45, 0.1]), np.array([0.55, 0.25, 0.08])
+    yellow, skin = np.array([1.0, 0.85, 0.15]), np.array([0.85, 0.65, 0.5])
+    lamp, boots = np.array([1.0, 1.0, 0.8]), np.array([0.25, 0.22, 0.2])
+    y, x = np.mgrid[0:n, 0:n] / n            # 0..1, y down
+    for f in range(frames):
+        a = np.zeros((n, n, 4))
+
+        def paint(mask, colour):
+            a[mask, :3] = colour
+            a[mask, 3] = 1.0
+
+        cx = 0.5
+        paint((abs(x - cx) < 0.15) & (y > 0.38) & (y < 0.72), orange)        # body
+        paint((abs(x - cx) < 0.15) & (y > 0.55) & (y < 0.58), dark)          # belt
+        paint((abs(x - cx + 0.08) < 0.05) & (y >= 0.72) & (y < 0.9), dark)   # legs
+        paint((abs(x - cx - 0.08) < 0.05) & (y >= 0.72) & (y < 0.9), dark)
+        paint((abs(x - cx) < 0.15) & (y >= 0.9) & (y < 0.95), boots)
+        paint(((x - cx) ** 2 + (y - 0.3) ** 2) < 0.11 ** 2, skin)           # head
+        paint(((x - cx) ** 2 + (y - 0.26) ** 2 < 0.13 ** 2) & (y < 0.27), yellow)  # helmet
+        paint(((x - cx) ** 2 + (y - 0.2) ** 2) < 0.035 ** 2, lamp)          # lamp
+        paint((x > cx - 0.24) & (x < cx - 0.15) & (y > 0.4) & (y < 0.66), orange)  # left arm
+        # The right arm waves: up over the head, then out to the side.
+        t = 0.5 - 0.5 * math.cos(2 * math.pi * f / frames)
+        ang = math.radians(-20 - 110 * t)
+        for k in range(12):
+            r = 0.02 * k
+            px, py = cx + 0.18 + r * math.cos(ang), 0.42 + r * math.sin(ang)
+            paint(((x - px) ** 2 + (y - py) ** 2) < 0.045 ** 2, orange)
+        hx, hy = cx + 0.18 + 0.24 * math.cos(ang), 0.42 + 0.24 * math.sin(ang)
+        paint(((x - hx) ** 2 + (y - hy) ** 2) < 0.045 ** 2, skin)
+        out.append(a)
+    return out

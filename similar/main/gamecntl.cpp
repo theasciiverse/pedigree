@@ -545,7 +545,7 @@ static void do_game_pause()
 		const hms_time human_time_total{plr.hours_total, plr.time_total}, human_time_level{plr.hours_level, plr.time_level};
 		snprintf(&p->msg[0], p->msg.size(), "PAUSE\n\n"
 				 "Skill level:  %s\n"
-				 "Hostages on board:  %d\n"
+				 DXX_OURS("Miners aboard:  %d\n", "Hostages on board:  %d\n")
 				 "Time on level: %1u:%02u:%02u\n"
 				 "Total time in game: %1u:%02u:%02u",
 				 MENU_DIFFICULTY_TEXT(GameUniqueState.Difficulty_level), player_info.mission.hostages_on_board, human_time_level.h, human_time_level.m, human_time_level.s, human_time_total.h, human_time_total.m, human_time_total.s);

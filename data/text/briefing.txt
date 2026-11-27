@@ -28,6 +28,8 @@ locked door above the dome opens when it
 blows, and the exit is behind it.
 
 Then get out before the reactor goes.
+Two miners are still down there. Fly
+into them to take them aboard.
 $C1
 Good luck, pilot.
 $S2
@@ -56,6 +58,9 @@ guard it.
 
 The exit lies at the end of the blue
 crystal vein, behind a locked door.
+
+Two more miners are trapped in the
+Deep. Bring them out with you.
 $S3
 $Zbrief.pcx
 $D1 brief.pcx 0 0 20 22 272 166
@@ -87,7 +92,9 @@ energy station and a repair bay. Sit in
 them to fill up.
 
 Destroy the Foreman. Its death opens the
-way out. Then leave, fast.
+way out. Three miners are still in the
+works; take them with you, and leave
+fast.
 $S4
 $Zbrief.pcx
 $D1 brief.pcx 0 0 20 22 272 166

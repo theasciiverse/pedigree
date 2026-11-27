@@ -463,7 +463,7 @@
 462	TXT_IMPORTANT_NOTE	PLEASE NOTE
 463	TXT_FCS	Pick this for a flight stick\nused on its own. With a\nseparate throttle, pick\njoystick instead.\n
 464	TXT_PRESS_ANY_KEY	Press any key or button to go on...
-465	TXT_HOSTAGE_RESCUED	Hostage saved!
+465	TXT_HOSTAGE_RESCUED	Miner aboard!
 466	TXT_INIT_VICTOR	Starting head tracking on the serial port
 467	TXT_N	N
 468	TXT_Y	Y
@@ -521,8 +521,8 @@
 520	TXT_SURE_ABORT_SYNC	Stopping now ends the game.\nAre you sure?
 521	TXT_ERROR_WRITING_PLR	Could not write the player file.\nYour pilot was not saved.\n
 522	TXT_SHIP_DESTROYED_0	Ship lost!
-523	TXT_SHIP_DESTROYED_1	Ship lost, and 1 hostage with it!
-524	TXT_SHIP_DESTROYED_2	Ship lost, and %i hostages with it!
+523	TXT_SHIP_DESTROYED_1	Ship lost, and 1 miner with it!
+524	TXT_SHIP_DESTROYED_2	Ship lost, and %i miners with it!
 525	TXT_NET_FULL	That port is already in use.\nPlease pick another.\n\n
 526	TXT_DEMO_NO_SPACE	Not enough disk space\nto start recording.
 527	TXT_HAT2_L	HAT2 L

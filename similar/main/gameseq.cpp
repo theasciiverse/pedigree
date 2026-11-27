@@ -71,6 +71,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "weapon.h"
 #include "sounds.h"
 #include "args.h"
+#include "pedigree_text.h"
 #include "gameseq.h"
 #include "gamefont.h"
 #include "newmenu.h"
@@ -1279,11 +1280,11 @@ static void DoEndLevelScoreGlitz()
 	uint8_t is_last_level{0};
 	auto &hostage_text = m_str[c++];
 	if (cheats.enabled)
-		snprintf(hostage_text, sizeof(hostage_text), "Hostages saved:   \t%u", hostages_on_board);
+		snprintf(hostage_text, sizeof(hostage_text), DXX_OURS("Miners saved:     \t%u", "Hostages saved:   \t%u"), hostages_on_board);
 	else if (LevelUniqueObjectState.total_hostages > hostages_on_board)
 	{
 		const auto hostages_lost = LevelUniqueObjectState.total_hostages - hostages_on_board;
-		snprintf(hostage_text, sizeof(hostage_text), "Hostages lost:    \t%u", hostages_lost);
+		snprintf(hostage_text, sizeof(hostage_text), DXX_OURS("Miners left:      \t%u", "Hostages lost:    \t%u"), hostages_lost);
 	}
 	else
 	{

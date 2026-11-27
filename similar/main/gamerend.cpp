@@ -349,7 +349,7 @@ static void draw_window_label(object_array &Objects, grs_canvas &canvas)
 				viewer_id = Robot_names[get_robot_id(*Viewer)].data();
 #endif
 				break;
-			case object_type::OBJ_HOSTAGE:		viewer_name = "Hostage"; break;
+			case object_type::OBJ_HOSTAGE:		viewer_name = DXX_OURS("Miner", "Hostage"); break;
 			case object_type::OBJ_PLAYER:		viewer_name = "Player"; break;
 			case object_type::OBJ_WEAPON:		viewer_name = "Weapon"; break;
 			case object_type::OBJ_CAMERA:		viewer_name = "Camera"; break;

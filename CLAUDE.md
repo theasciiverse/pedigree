@@ -130,7 +130,11 @@ The engine looks for `pedigree.hog` and the built-in campaign
   exit: the side into it is a glowing illusion wall with an exit trigger.
   `E` is an energy station and `H` a repair bay (segment specials 1 and
   2; the engine gives 25 a second up to 100 while you sit in the cube),
-  metal cubes with glowing walls drawn by `stations.py`. Build test
+  metal cubes with glowing walls drawn by `stations.py`. `P` is a miner
+  to pick up (the engine's hostage, type 3, drawn with the texture
+  mapper as a rod, so its frames must be 64x64; our sprite waves); the
+  engine's hostage texts say miner (strings.txt, DXX_OURS in gameseq,
+  gamecntl, gamerend). Build test
   levels from another folder with `--levels DIR`.
 - `objmodel.py`: free OBJ models (with MTL colours) into polygon models:
   turned and scaled, reduced to a face budget by vertex clustering,

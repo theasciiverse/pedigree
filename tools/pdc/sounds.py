@@ -46,6 +46,7 @@ S_DOOR = 12
 S_SPRAY = 13
 SIREN = 32
 REFUEL = 62
+HOSTAGE_RESCUED = 91
 
 
 def _t(sec):
@@ -218,6 +219,7 @@ def build():
         ("door", door(), [S_DOOR]),
         ("siren", siren(), [SIREN]),
         ("refuel", refuel(), [REFUEL]),
+        ("rescue", beep([523, 784, 659, 1046], 0.07, "square", 0.45), [HOSTAGE_RESCUED]),
     ]
     table = [NONE] * MAX_SOUNDS
     samples = []

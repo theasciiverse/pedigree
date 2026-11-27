@@ -20,7 +20,7 @@ sliding door on each open side (doors close again by themselves); 'L'
 is the same with locked doors that open when the reactor is destroyed.
 'E' is an energy station (amber walls; sitting in it tops up energy)
 and 'H' a repair bay (cyan walls; it mends shields); both are metal
-cubes lit by a lamp. 'X' is beyond the exit: flying from any other cube into an 'X' cube,
+cubes lit by a lamp. 'P' is a miner waiting to be picked up (fly into them). 'X' is beyond the exit: flying from any other cube into an 'X' cube,
 through its glowing field, ends the level. Up the page is +z, right is +x, a layer
 higher is +y. Neighbouring open cubes join; every closed side gets a wall.
 
@@ -359,11 +359,23 @@ class Level:
         o += struct.pack("<iiB", vclip, 0, 0)
         return bytes(o)
 
+    def miner(self, c):
+        """A miner to pick up (the engine's hostage, drawn as a sprite)."""
+        x, y, z = ((a + 0.5) * CELL for a in c)
+        pos = (x, y - CELL / 2 + 5.2, z)
+        o = bytearray(struct.pack("<BBBBBBH", 3, 0, 0, 0, 4, 0, self.segnum[c]))
+        o += vec(pos) + vec((1, 0, 0)) + vec((0, 1, 0)) + vec((0, 0, 1))
+        o += struct.pack("<ii", fx(5.0), fx(100.0)) + vec(pos)
+        o += struct.pack("<BBB", 0, 0, 0)
+        o += struct.pack("<iiB", self.powerup_vclips["P"], 0, 0)
+        return bytes(o)
+
     def game(self, base):
         """Game data, with file offsets counted from `base`."""
         objects = [self.player()] + [self.robot(c) for c in self.order if self.cells[c] in self.ROBOTS]
         objects += [self.reactor(c) for c in self.order if self.cells[c] == "&"]
         objects += [self.clutter(c) for c in self.order if self.cells[c] in self.scenery]
+        objects += [self.miner(c) for c in self.order if self.cells[c] == "P"]
         objects += [self.powerup(c, self.POWERUPS[self.cells[c]], self.powerup_vclips[self.cells[c]])
                     for c in self.order if self.cells[c] in self.POWERUPS]
         wall_recs, _at, links = self.walls_list()

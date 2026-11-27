@@ -32,6 +32,7 @@ V_POD_ENERGY = 22
 V_POD_MISSILE = 23
 V_POD_SPRAY = 24
 V_POD_SEEKER = 25
+V_MINER = 26
 V_BIG_PLAYER_EXPL = 58
 V_APPEAR = 61
 V_POWERUP_GONE = 62
@@ -260,6 +261,7 @@ def build(pig, pal6, ham, model_points):
                                (V_POD_SPRAY, "podw", (0.7, 1.0, 0.3)),
                                (V_POD_SEEKER, "podk", (1.0, 0.35, 0.9))):
         v[slot] = vclip_record(frames(name, S.pod(16, 8, colour)), 1.0, light=0.4)
+    v[V_MINER] = vclip_record(frames("minr", S.miner(64, 8)), 1.2, light=0.3)
     v[V_BIG_PLAYER_EXPL] = vclip_record(big, 1.6, light=1.5)
     v[V_APPEAR] = vclip_record(appear, 1.0, light=0.8)
     v[V_POWERUP_GONE] = vclip_record(spark, 0.3, light=0.4)
@@ -335,4 +337,5 @@ def build(pig, pal6, ham, model_points):
     ham.powerups = p
     ham.reactors = [reactor_record(2, REACTOR_GUNS)]
     ham.powerup_vclips = {"+": V_POD_SHIELD, "%": V_POD_ENERGY, "!": V_POD_MISSILE,
-                          "W": V_POD_SPRAY, "?": V_POD_SEEKER}
+                          "W": V_POD_SPRAY, "?": V_POD_SEEKER,
+                          "P": V_MINER}
