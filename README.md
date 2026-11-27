@@ -1,66 +1,72 @@
-```
-                         __________
-__________/ DXX-Rebirth /
-```
+# Pedigree
 
-## 0. Introduction:
+Fly a mining ship down through the tunnels of the Cinder Reach, where the
+robots stopped answering and started shooting. Six degrees of freedom: up
+is wherever you decide it is. Drones hunt you down dark rock tunnels,
+wasps come in swarms, brutes soak up missiles, and below it all the
+Foreman, the rig that ran the deep works, has stopped taking orders from
+anyone.
 
-DXX-Rebirth is based on the late D1X and D2X source ports (which, in turn, were based on the original Descent source and LDescent). The Rebirth Team has spent a lot of time working to improve the source code by fixing old bugs and adding some improvements, while always staying true to our philosophy: Keep it Descent!
+Pedigree is drawn in your terminal, in half blocks, sextants or Braille,
+whatever your terminal can show. Your family has flown these mines for
+four generations. Nobody is surprised they called you first.
 
-It is the goal of DXX-Rebirth to keep Descent 1 & 2 alive and well, updating them for modern PCs while also keeping them the same games you remember playing back in 1995!
+## Playing
 
-> Now Material Defender...Prepare for Descent!
+    pedigree
 
-## 1. Features:
+| Keys | |
+|---|---|
+| W / S | thrust forward, back |
+| A / D | slide left, right |
+| C / X | slide up, down |
+| arrows | turn |
+| Q / E | bank |
+| Space | fire the gun |
+| F or Enter | fire a missile |
+| G | drop a flare |
+| 1 to 5, 6 to 0 | pick a gun, pick a missile |
+| Tab | map |
+| Esc | menu |
 
-DXX-Rebirth has every little feature you may remember from the original Descent 1&2 and much more.
+Sit in an amber energy station to fill your energy, and in a cyan repair
+bay to mend your shields. Destroy the reactor (or whatever runs the
+level) and the locked door to the exit opens, and a countdown starts: be
+out before it ends.
 
-For example:
+The picture (half blocks, sextants, chafa, Braille) is chosen under
+Options, Graphics.
 
-* Full compatibility with Descent and Descent 2, including all expansions and third-party levels.
-* DXX-Rebirth runs on your favourite Operating System. We officially support Linux (and other \*NIXs), Mac OS X and Windows. The source code can also be compiled on many other systems!
-* OpenGL provides fast and smooth rendering - even on low-end systems.
-* Optionally you can enable several effects like Transparency, Colored Lighting, Texture Filtering, FSAA, etc.
-* Thanks to SDL, a wide variety of Joysticks are supported. Also you can use more Joysticks, buttons and axes than you can ever operate in your state of evolution.
-* Joystick, Keyboard and Mouse can be used simultaneously.
-* The games can display all resolutions and aspects supported by your monitor, including an option for VSync.
-* Besides MIDI and CD-Audio (Redbook), you can play your own custom Music from your hard drive or a separate AddOn.
-* Both games can utilize special AddOn packs to replace or expand the original game content.
-* Multiplayer via UDP protocol provides a fast and easy-to-use LAN and Online action. This includes reliable communication causing less glitches due to lost packets.
-* The ingame Demo-recording system has been improved. Demos are less glitchy and smaller while still being backwards-compatible to earlier versions of the games.
-* Higher game speed will not cause glitches such as unacceptable fast homing projectiles, incredible high damage caused by several collisions or Fusion cannon, etc.
-* Player files, Savegames, Demos and Missions from DOS-Versions of the games can freely be used in DXX-Rebirth.
-* Mac Command keys are now working - see F1 Help. Command-Q works much like a normal Mac program
-* Even more ...
+## Building
 
+Pedigree is the DXX-Rebirth engine with a terminal frontend and data of
+its own. You need SCons, SDL2 and SDL2_mixer, PhysicsFS, libpng, chafa
+and libcaca, and Python 3 with numpy and Pillow for the data:
 
-## 2. Installation:
+    scons d1x=0 d2x=1 sdl2=1 opengl=0 term=1 sdlmixer=1 sdlimage=0 builddir=build/term
+    python3 -m tools.pdc.build
+    ./build/term/d2x-rebirth/d2x-rebirth -hogdir build/data
 
-See [INSTALL.markdown](INSTALL.markdown).
+Everything the game shows and plays is built from `data/` by
+`tools/pdc`: levels drawn as text, walls, models, sounds made in code,
+fonts, briefings and pictures.
 
+## Credits
 
-## 3. Multiplayer:
+- **Engine:** DXX-Rebirth by the DXX-Rebirth team. See
+  [COPYING.txt](COPYING.txt) for its terms, and
+  [its own README](Documentation/README-DXX-Rebirth.md).
+- **Walls:** Nicolas Burri's d2xx-ai-textures, CC0 1.0
+  (github.com/nburri/d2xx-ai-textures).
+- **Ships, robots and machines:** Kenney's Space Kit, CC0 1.0
+  (kenney.nl/assets/space-kit).
+- **Music:** Juhani Junkala's 5 Action Chiptunes (Retro Game Music
+  Pack), CC0 1.0 (opengameart.org/content/5-chiptunes-action).
+- **Everything else** (the terminal frontend, sounds, fonts, sprites,
+  levels, story, the data compiler): ours.
 
-DXX-Rebirth supports Multiplayer over UDP/IP.  Using UDP/IP works over LAN and Internet. 
+## Licence
 
-By default, each game communicates over UDP-Port 42424. This can be changed via the menus, command-line argument or .ini files. 
-
-Please be aware that if you host a game and players want to join your game online via direct IP connection, your specified game port should be forwarded on your router. 
-
-If you host your game on the Online Tracker and other players join via this method, port forwarding should not be necessary.
-
-If you only want to join a game, or host a game on LAN (not online), port forwarding should not be necessary. If you do experience problems, please check your NAT settings and/or Firewall.
-
-
-## 4. Legal stuff:
-
-See [COPYING.txt](COPYING.txt) and [GPL-3.txt](GPL-3.txt)
-
-
-## 5. Contact:
-
-- https://github.com/dxx-rebirth/dxx-rebirth/
-
-## 6. Issue Reporting
-
-Use GitHub issues tab report a [new issue](https://github.com/dxx-rebirth/dxx-rebirth/issues/new), be sure to add as much detail as possible in the template provided.
+Our own code and data are GPL-3.0-or-later; the terminal frontend files
+`term/av_*` are GPL-2.0-or-later. The engine's terms are in
+[COPYING.txt](COPYING.txt).
