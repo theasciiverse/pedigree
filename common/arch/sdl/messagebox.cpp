@@ -13,9 +13,13 @@
 #include "window.h"
 #include "event.h"
 #include "messagebox.h"
+#if DXX_USE_TERM
+#include "term/pedigree_term.h"
+#endif
 
 namespace dcx {
 
+#if !DXX_USE_TERM
 static void display_sdl_alert(const char *message, int error)
 {
 	window	*wind;
@@ -36,7 +40,20 @@ static void display_sdl_alert(const char *message, int error)
 	if (!error && fullscreen)
 		gr_toggle_fullscreen();
 }
+#endif
 
+#if DXX_USE_TERM
+/* Pedigree: no windows.  Warnings stay in the log (the console already
+ * has them); a fatal error gives the terminal back, then is printed. */
+void msgbox_warning(const std::span<const char>)
+{
+}
+
+void msgbox_error(const char *message)
+{
+	pedigree::term_fatal(message);
+}
+#else
 void msgbox_warning(const std::span<const char> message)
 {
 	display_sdl_alert(message.data(), 0);
@@ -46,5 +63,6 @@ void msgbox_error(const char *message)
 {
 	display_sdl_alert(message, 1);
 }
+#endif
 
 }

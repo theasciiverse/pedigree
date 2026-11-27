@@ -273,6 +273,12 @@ void term_shutdown()
 
 }
 
+void term_fatal(const char *message)
+{
+	term_shutdown();
+	fprintf(stderr, "pedigree: %s\n", message);
+}
+
 int term_take_args(int argc, char **argv)
 {
 	/* No window, ever: SDL's events and timers still work on the dummy

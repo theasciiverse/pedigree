@@ -27,4 +27,7 @@ int term_take_args(int argc, char **argv);
  * what it finds into SDL's queue. */
 void term_pump();
 
+/* A fatal error: restores the terminal, then prints the message. */
+void term_fatal(const char *message);
+
 }
