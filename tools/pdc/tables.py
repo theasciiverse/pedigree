@@ -44,6 +44,7 @@ class Ham:
         self.robots = []
         self.powerups = []
         self.wall_anims = []        # packed wclip records
+        self.eclips = []            # packed effect clip records (animated walls)
         self.reactors = []          # packed reactor records
         self.dead_models = {}       # model -> its wreck
         self.first_multi_bitmap = 0
@@ -57,7 +58,7 @@ class Ham:
         out += i32(len(self.sounds))
         out += bytes(s for s, _ in self.sounds) + bytes(a for _, a in self.sounds)
         out += i32(len(self.vclips)) + b"".join(self.vclips)
-        out += i32(0)               # effect clips
+        out += i32(len(self.eclips)) + b"".join(self.eclips)
         out += i32(len(self.wall_anims)) + b"".join(self.wall_anims)
         out += i32(len(self.robots)) + b"".join(self.robots)
         out += i32(0)               # robot joints

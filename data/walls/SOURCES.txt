@@ -11,5 +11,19 @@ panel    metl087.png  base: light metal panel
 tread    ceil014.png  base: tread plate
 lamp1    ceil008.png  overlay: round warm lamp
 lamp2    ceil025.png  overlay: round white lamp
+mossrock rock169.png  base: green moss rock
+veinrock rock251.png  base: dark rock with red veins
+pipewall metl046.png  base: steel wall with a pipe band
+hazgrate metl146.png  base: grating with hazard stripes (floors)
+grille   metl154.png  base: slatted grille (ceilings)
+lava0    lava03#0.png frame: lava, frame 0 of 9
+lava1    lava03#1.png frame: lava, frame 1 of 9
+lava2    lava03#2.png frame: lava, frame 2 of 9
+lava3    lava03#3.png frame: lava, frame 3 of 9
+lava4    lava03#4.png frame: lava, frame 4 of 9
+lava5    lava03#5.png frame: lava, frame 5 of 9
+lava6    lava03#6.png frame: lava, frame 6 of 9
+lava7    lava03#7.png frame: lava, frame 7 of 9
+lava8    lava03#8.png frame: lava, frame 8 of 9
 # Ours, drawn by code (no source file):
 exitfld  ours         base: the exit field

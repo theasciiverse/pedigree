@@ -110,7 +110,11 @@ The engine looks for `pedigree.hog` and the built-in campaign
 - `walls.py`: `data/walls/*.png` (64x64) into the PIG and the texture
   list; texture numbers follow `data/walls/SOURCES.txt`, which also says
   where each wall came from. `import_walls.py` brings walls in from
-  nburri/d2xx-ai-textures (CC0, Nicolas Burri) under our names.
+  nburri/d2xx-ai-textures (CC0, Nicolas Burri) under our names. Lines
+  of kind `frame:` (lava0 to lava8) are the frames of one animated wall
+  (`lava`), run by an effect clip (eclip, 130 bytes: a vclip plus the
+  texture it swaps); its tmap_info sets light, damage (shields a
+  second) and the volatile flag (`ANIMATED` in walls.py).
 - `model.py`: polygon models in the engine's bytecode (interp.cpp) with
   their 734-byte HAM record; flat-shaded convex hulls for now (the player
   ship is model 0).
@@ -119,7 +123,8 @@ The engine looks for `pedigree.hog` and the built-in campaign
   slot is a blank, so no placeholder boxes show.
 - `level.py`: levels drawn as text, `data/levels/*.txt` into `.rl2`
   (version 8 mine, game data version 31): stacked layers of characters,
-  one 20-unit cube per character, its letter the wall set (`g b u r o m`,
+  one 20-unit cube per character, its letter the wall set (`g b u r o m
+  v k i a`: rocks, metal room, moss, vein rock, works, lava floor),
   upper case adds a ceiling lamp), `@` the start facing up the page.
   Static light is computed per corner from the lamps. Markers: `*` a
   drone, `^` a wasp, `#` a brute, `$` a sentry turret (never moves; robots turn toward the start), `F` the Foreman (the boss), `&` the reactor (120 shields, set in the level header), `+`

@@ -85,6 +85,7 @@ def build(out_dir, levels_dir=None):
     ham = tables.Ham()
     wl = walls.Walls(os.path.join(DATA, "walls"), pal6, pig)
     ham.textures = wl.textures
+    ham.eclips = wl.eclips
     wl.add(pig, "fuelpad", stations.energy(pal6), light=0.6)
     wl.add(pig, "mendpad", stations.repair(pal6), light=0.6)
     door_tex = [wl.add(pig, f"door{i:02d}", f) for i, f in enumerate(doors.frames(pal6))]

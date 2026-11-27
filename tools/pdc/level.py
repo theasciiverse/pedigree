@@ -8,6 +8,9 @@ characters; every character that is not a space or '.' is an open cube,
 
     g grey rock   b brown rock   u blue rock   r red rock   o gold rock
     m metal room (panel walls, tread floor, plate ceiling)
+    v green moss rock   k dark rock with red veins
+    i works (pipe walls, hazard grating floor, grille ceiling)
+    a a lava floor under vein rock (it glows, and burns to touch)
 
 Upper case is the same with a lamp in the ceiling. '@' is the start: a
 metal cube, facing up the page. Markers sit in a cube made like its
@@ -51,6 +54,10 @@ THEMES = {
     "r": ("redrock", "redrock", "redrock", "lamp1"),
     "o": ("goldrock", "goldrock", "goldrock", "lamp1"),
     "m": ("panel", "tread", "plate", "lamp2"),
+    "v": ("mossrock", "mossrock", "mossrock", "lamp1"),
+    "k": ("veinrock", "veinrock", "veinrock", "lamp1"),
+    "i": ("pipewall", "hazgrate", "grille", "lamp2"),
+    "a": ("veinrock", "lava", "veinrock", "lamp1"),
 }
 
 # Side order (Side_to_verts in common/main/cglobal.cpp): left, top, right,
