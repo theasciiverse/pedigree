@@ -175,7 +175,11 @@ turn). SDL_mixer plays OGG from the hog; MIDI is avoided (it needs a
 soundfont on the player's machine).
 
 Campaign so far (2026-11-27): level01 First Light, level02 Deep Seam
-(gold gallery, wasp nests, two brutes at the reactor hall); every
+(gold gallery, wasp nests, two brutes at the reactor hall), level03
+Foreman's Hall (the Spray Gun and Seekers on two branches, a gallery
+with an energy station and a repair bay, the Foreman in a red hall);
+`python3 -m tools.pdc.check` says what each level holds and whether
+every cube and the exit can be reached; every
 `data/levels/*.txt` becomes a level of `pedigree.mn2`, in name order.
 Robots: drone (model 1), wasp (model 4, fast, rapid stings, weapon 10),
 brute (model 5, slow, 60 shields, two guns, heavy bolts, weapon 24,
