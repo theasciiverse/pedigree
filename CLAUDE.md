@@ -140,7 +140,12 @@ The engine looks for `pedigree.hog` and the built-in campaign
   to pick up (the engine's hostage, type 3, drawn with the texture
   mapper as a rod, so its frames must be 64x64; our sprite waves); the
   engine's hostage texts say miner (strings.txt, DXX_OURS in gameseq,
-  gamecntl, gamerend). Build test
+  gamecntl, gamerend). `Z` is a robot
+  maker (works walls; segment special 4, a 20-byte matcen record) that
+  makes the robots on the level's `makes = *^~` line (drones by
+  default), and `T` a trigger cube: open walls (type 4) on every way
+  into it carry one matcen trigger (type 2) linked to all the makers,
+  so flying in starts them; each maker has three goes. Build test
   levels from another folder with `--levels DIR`.
 - `objmodel.py`: free OBJ models (with MTL colours) into polygon models:
   turned and scaled, reduced to a face budget by vertex clustering,

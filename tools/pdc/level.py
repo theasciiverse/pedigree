@@ -114,6 +114,11 @@ class Level:
         self.powerup_vclips = powerup_vclips or {}
         self.scenery = scenery or {}
         self.name, self.cells = parse(text)
+        # Robot makers ('Z') make the robots named on a "makes =" line.
+        self.makes = "*"
+        for line in text.splitlines():
+            if line.startswith("makes ="):
+                self.makes = line.split("=", 1)[1].strip()
         self.walls = walls
         self.order = sorted(self.cells, key=lambda c: (c[1], -c[2], c[0]))
         self.segnum = {c: i for i, c in enumerate(self.order)}
@@ -125,7 +130,7 @@ class Level:
                     self.vertnum[p] = len(self.verts)
                     self.verts.append(p)
         self.lamps = [np.array(c, dtype=np.float64) + (0.5, 0.95, 0.5)
-                      for c in self.order if self.cells[c].isupper() and self.cells[c] not in "LX"]
+                      for c in self.order if self.cells[c].isupper() and self.cells[c] not in "LXT"]
         # Lava floors glow: a weak light at floor height in each.
         self.glows = [np.array(c, dtype=np.float64) + (0.5, 0.1, 0.5)
                       for c in self.order if self.cells[c] in "aA"]
@@ -138,6 +143,8 @@ class Level:
         ch = self.cells[c]
         if ch in "@X=LEH":
             return THEMES["m"]
+        if ch == self.MAKER:
+            return THEMES["i"]
         if ch.lower() in THEMES:
             return THEMES[ch.lower()]
         # A marker ('*'): made like the neighbours.
@@ -160,6 +167,24 @@ class Level:
         return out
 
     DOORS = "=L"
+    MAKER, TRIGGER = "Z", "T"
+
+    def makers(self):
+        return [c for c in self.order if self.cells[c] == self.MAKER]
+
+    def trigger_sides(self):
+        """(neighbour cell, its side into the trigger cube, trigger cube,
+        the trigger cube's side back) for each way into a 'T' cube."""
+        out = []
+        opposite = [2, 3, 0, 1, 5, 4]
+        for c in self.order:
+            if self.cells[c] != self.TRIGGER:
+                continue
+            for s, d in enumerate(SIDE_DIR):
+                n = tuple(a + b for a, b in zip(c, d))
+                if n in self.cells and self.cells[n] not in (self.TRIGGER, "X"):
+                    out.append((n, opposite[s], c, s))
+        return out
     # marker: (segment special, wall): 1 fuel (energy) centre, 2 repair centre
     STATIONS = {"E": (1, "fuelpad"), "H": (2, "mendpad")}
 
@@ -200,10 +225,23 @@ class Level:
             recs.append(self.wall(n, opposite[s], front, 0xFF, kind=2, locked=locked))
             if locked:
                 links.append((self.segnum[c], s))
+        # Open walls carrying the robot makers' trigger on every way in to
+        # a trigger cube (trigger number: after the exits').
+        if self.makers():
+            tnum = len(self.exit_sides())
+            for n, ns, c, cs in self.trigger_sides():
+                if (n, ns) in at or (c, cs) in at:
+                    continue
+                front, back = len(recs), len(recs) + 1
+                at[(n, ns)] = (front, "open")
+                at[(c, cs)] = (back, "open")
+                recs.append(self.wall(n, ns, back, trigger=tnum, kind=4))
+                recs.append(self.wall(c, cs, front, trigger=0xFF, kind=4))
         return recs, at, links
 
     def wall(self, c, side, linked, trigger, kind=3, locked=False):
-        """kind 3 is an illusion (the exit field), 2 a door (clip 0)."""
+        """kind 3 is an illusion (the exit field), 2 a door (clip 0), 4 an
+        open side that only carries a trigger."""
         if kind == 2:
             flags = 8 if locked else 16        # door_locked or door_auto
             clip = 0
@@ -267,13 +305,15 @@ class Level:
                 over = None
                 if kind == "exit":
                     base = tex("exitfld")
+                elif kind == "open":
+                    base = tex(wall)
                 elif kind == "door":
                     base, over = tex("plate"), tex("door00")
                 elif self.cells[c] in self.STATIONS and s not in (1, 3):
                     base = tex(self.STATIONS[self.cells[c]][1])
                 else:
                     base = tex(floor if s == 3 else ceil if s == 1 else wall)
-                    if s == 1 and self.cells[c].isupper() and self.cells[c] != "L":
+                    if s == 1 and self.cells[c].isupper() and self.cells[c] not in "LT":
                         over = tex(lamp)
                 out += struct.pack("<H", base | (0x8000 if over is not None else 0))
                 if over is not None:
@@ -286,7 +326,10 @@ class Level:
         for c in self.order:
             light = self.light_at(np.array(c) + 0.5)
             special = self.STATIONS.get(self.cells[c], (0,))[0]
-            out += struct.pack("<BBBBi", special, 0xFF, 0xFF, 0, fx(light))
+            matcen = 0xFF
+            if self.cells[c] == self.MAKER:
+                special, matcen = 4, self.makers().index(c)        # robotmaker
+            out += struct.pack("<BBBBi", special, matcen, 0xFF, 0, fx(light))
         return bytes(out)
 
     def player(self):
@@ -400,6 +443,17 @@ class Level:
                     for c in self.order if self.cells[c] in self.POWERUPS]
         wall_recs, _at, links = self.walls_list()
         triggers = [self.exit_trigger() for _ in self.exit_sides()]
+        makers = self.makers()
+        if makers:
+            segs = [self.segnum[c] for c in makers][:10]
+            triggers.append(struct.pack("<BBBxii", 2, 0, len(segs), 0, 0)
+                            + struct.pack("<10h", *(segs + [0] * (10 - len(segs))))
+                            + struct.pack("<10h", *([0] * 10)))
+        bits = 0
+        for m in self.makes:
+            bits |= 1 << self.ROBOTS[m][0]
+        matcens = [struct.pack("<IIiihBx", bits, 0, 0, 0, self.segnum[c], i)
+                   for i, c in enumerate(makers)]
         head = bytearray(struct.pack("<hhi", 0x6705, GAME_VERSION, 0))
         head += self.name.encode("ascii")[:14].ljust(15, b"\0")
         head += struct.pack("<i", 1)
@@ -407,7 +461,7 @@ class Level:
         # (offset, count, size) entries, patched below.
         entries = [("player", 0, 0), ("object", len(objects), 264), ("walls", len(wall_recs), 24),
                    ("doors", 0, 16), ("triggers", len(triggers), 52), ("links", 0, 0),
-                   ("control", 1, 42), ("matcen", 0, 20), ("dl_indices", 0, 6),
+                   ("control", 1, 42), ("matcen", len(matcens), 20), ("dl_indices", 0, 6),
                    ("delta_light", 0, 8)]
         head += struct.pack("<ii", -1, 0)               # player: offset, size
         for _name, n, size in entries[1:]:
@@ -429,7 +483,9 @@ class Level:
         segs = [sg for sg, _ in links] + [0] * (10 - len(links))
         sides = [sd for _, sd in links] + [0] * (10 - len(links))
         body += struct.pack("<H10H10H", len(links), *segs, *sides)    # opened by the reactor
-        pos["matcen"] = pos["dl_indices"] = pos["delta_light"] = len(head) + len(body)
+        pos["matcen"] = len(head) + len(body)
+        body += b"".join(matcens)
+        pos["dl_indices"] = pos["delta_light"] = len(head) + len(body)
         # Patch the offsets (file-absolute).
         at = offsets_at
         struct.pack_into("<i", head, at, base + pos["player"])

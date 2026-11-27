@@ -17,7 +17,7 @@ from . import level
 
 NAMES = {"*": "drone", "^": "wasp", "#": "brute", "$": "sentry", "F": "boss", "~": "spark", "&": "reactor",
          "+": "shield", "%": "energy", "!": "missiles", "W": "spray gun", "J": "ion gun", "?": "seekers",
-         "P": "miner", "E": "energy station", "H": "repair bay", "=": "door", "L": "locked door", "X": "exit",
+         "P": "miner", "Z": "robot maker", "T": "maker trigger", "E": "energy station", "H": "repair bay", "=": "door", "L": "locked door", "X": "exit",
          "0": "barrels", "1": "generator", "2": "relay", "3": "boulder", "4": "tank"}
 
 
