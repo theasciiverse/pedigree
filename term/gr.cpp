@@ -262,12 +262,17 @@ void on_release_toggle()
 {
 }
 
+bool backend_up;
+
 void term_shutdown()
 {
 	if (!term_up)
 		return;
 	term_up = false;
 	av_render_stop();
+	if (backend_up)
+		backend->shutdown();
+	backend_up = false;
 	av_term_restore();
 }
 
@@ -408,6 +413,9 @@ int gr_init()
 	av_term_size(&term_cols, &term_rows);
 	find_cell_size();
 	fit_canvas();
+	if (backend->init(&cfg) != 0)
+		Error("Could not set up the \"%s\" picture.", backend->name);
+	backend_up = true;
 	if (av_render_start(backend, &cfg) != 0)
 		Error("Could not start the \"%s\" picture.", backend->name);
 	static const av_keys_sink sink{
