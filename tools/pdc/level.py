@@ -11,7 +11,7 @@ characters; every character that is not a space or '.' is an open cube,
 
 Upper case is the same with a lamp in the ceiling. '@' is the start: a
 metal cube, facing up the page. Markers sit in a cube made like its
-neighbours: '*' a drone, '^' a wasp, '#' a brute, '&' the reactor, '+' a shield boost, '%' an
+neighbours: '*' a drone, '^' a wasp, '#' a brute, '$' a sentry turret, '&' the reactor, '+' a shield boost, '%' an
 energy boost, '!' four Impact missiles. '=' is a metal cube with a
 sliding door on each open side (doors close again by themselves); 'L'
 is the same with locked doors that open when the reactor is destroyed.
@@ -290,7 +290,9 @@ class Level:
     # marker: (robot id, model, size, shields, mass, drag)
     ROBOTS = {"*": (0, 1, 3.6, 16.0, 4.0, 0.5),
               "^": (1, 4, 2.8, 7.0, 1.5, 0.35),
-              "#": (2, 5, 5.5, 60.0, 12.0, 0.8)}
+              "#": (2, 5, 5.5, 60.0, 12.0, 0.8),
+              "$": (3, 6, 5.0, 30.0, 100.0, 1.0)}
+    STILL = "$"                         # robots that never move (AIB_STILL)
 
     def robot(self, c):
         rid, model_num, size, shields, mass, drag = self.ROBOTS[self.cells[c]]
@@ -303,7 +305,7 @@ class Level:
         o += struct.pack("<iii", fx(mass), fx(drag), 0)
         o += vec((0, 0, 0)) + vec((0, 0, 0))
         o += struct.pack("<hh", 0, 0)
-        o += struct.pack("<B", 0x81) + bytes(11)                 # AIB_NORMAL
+        o += struct.pack("<B", 0x80 if self.cells[c] in self.STILL else 0x81) + bytes(11)
         o += struct.pack("<hhhh", self.segnum[c], -1, 0, 0)      # hide segment, path
         o += struct.pack("<i", model_num) + bytes(60)
         o += struct.pack("<ii", 0, -1)

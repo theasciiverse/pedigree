@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 
-from . import art, combat, doors, font, gauges, hog, level, model, palette as P, pcx, sounds, tables, text, walls
+from . import art, combat, doors, font, gauges, hog, level, model, objmodel, palette as P, pcx, sounds, tables, text, walls
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
@@ -65,10 +65,12 @@ def build(out_dir):
     ham.textures = wl.textures
     door_tex = [wl.add(pig, f"door{i:02d}", f) for i, f in enumerate(doors.frames(pal6))]
     ham.models = [model.player_ship(), model.drone(), model.reactor(), model.reactor_wreck(),
-                  model.wasp(), model.brute()]
+                  model.wasp(), model.brute(), model.drone()]
+    for slot, m in objmodel.load_manifest(os.path.join(DATA, "models", "MODELS.txt")).items():
+        ham.models[slot] = m
     ham.dead_models = {2: 3}
     ham.gauges = gauges.add(pig, pal6)
-    combat.build(pig, pal6, ham)
+    combat.build(pig, pal6, ham, [np.array(m.points) for m in ham.models])
     ham.wall_anims = [combat.door_clip(door_tex)]
     ham.player_ship["expl_vclip"] = combat.V_BIG_PLAYER_EXPL
     ham.player_ship["gun_points"] = [

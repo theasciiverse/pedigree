@@ -122,11 +122,24 @@ The engine looks for `pedigree.hog` and the built-in campaign
   one 20-unit cube per character, its letter the wall set (`g b u r o m`,
   upper case adds a ceiling lamp), `@` the start facing up the page.
   Static light is computed per corner from the lamps. Markers: `*` a
-  drone, `^` a wasp, `#` a brute (robots turn toward the start), `&` the reactor (120 shields, set in the level header), `+`
+  drone, `^` a wasp, `#` a brute, `$` a sentry turret (never moves; robots turn toward the start), `&` the reactor (120 shields, set in the level header), `+`
   shield boost, `%` energy, `!` four missiles. `=` is a cube with an
   auto-closing sliding door on each open side, `L` the same locked until
   the reactor dies (listed as the reactor's links). `X` is past the
   exit: the side into it is a glowing illusion wall with an exit trigger.
+- `objmodel.py`: free OBJ models (with MTL colours) into polygon models:
+  turned and scaled, reduced to a face budget by vertex clustering,
+  flat neighbours merged, then a BSP tree written as OP_SORTNORM nodes
+  (the engine has no depth buffer; each node draws the far side of its
+  plane first). `data/models/MODELS.txt` says which file fills which
+  model slot, its size, face budget and repainted materials (`tint=`),
+  and `floor=1` for things standing on a cube's floor. In use (Kenney's
+  Space Kit, CC0, licence beside the files): the player's ship
+  (craft_speederA), drone (craft_speederD, red), wasp (craft_racer,
+  acid green), brute (craft_cargoA, purple), sentry (turret_single). The
+  hand-made shapes in model.py stay as defaults for any slot the
+  manifest leaves out. Quaternius turrets lose too much at a 300-face
+  budget; check a model with the preview renderer before using it.
 - `doors.py`: door frames drawn by code (two steel halves with a hazard
   edge parting sideways; the gap is colour 254, which cuts through the
   wall behind), one wall animation, used over the `plate` wall.

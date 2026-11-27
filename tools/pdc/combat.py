@@ -42,6 +42,7 @@ W_FLARE = 9
 W_REACTOR = 6
 W_WASP = 10
 W_BRUTE = 24
+W_SENTRY = 25
 
 NONE8 = 0xFF
 
@@ -141,7 +142,7 @@ REACTOR_GUNS = [((5.2 * x, 1.0, 5.2 * z), (x, 0.0, z))
 
 
 DRONE = dict(
-    model=1, guns=[(0.0, -0.3, 3.4)], exp1=V_SMALL_EXPL, exp2=V_BIG_EXPL,
+    model=1, guns="nose", exp1=V_SMALL_EXPL, exp2=V_BIG_EXPL,
     exp1_sound=SND.S_EXPL_SMALL, exp2_sound=SND.S_EXPL_BIG, see_sound=SND.S_DRONE_SEE,
     weapon=W_DRONE, score=150, light=0.4, strength=16.0, mass=4.0, drag=0.5,
     fov=[0.3] * NDL,                         # cosine: sees about 72 degrees off its nose
@@ -155,7 +156,7 @@ DRONE = dict(
 
 
 WASP = dict(DRONE,
-    model=4, guns=[(0.0, 0.0, 2.9)], weapon=W_WASP, score=120, light=0.3,
+    model=4, guns="nose", weapon=W_WASP, score=120, light=0.3,
     strength=7.0, mass=1.5, drag=0.35,
     fov=[0.0] * NDL,                         # sees 90 degrees off its nose
     firing_wait=[1.2, 0.9, 0.7, 0.55, 0.45],
@@ -166,7 +167,7 @@ WASP = dict(DRONE,
 )
 
 BRUTE = dict(DRONE,
-    model=5, guns=[(-4.4, -0.6, 2.6), (4.4, -0.6, 2.6)], weapon=W_BRUTE, score=400,
+    model=5, guns="pair", weapon=W_BRUTE, score=400,
     light=0.6, strength=60.0, mass=12.0, drag=0.8,
     fov=[0.5] * NDL,
     firing_wait=[3.0, 2.5, 2.0, 1.7, 1.4],
@@ -177,10 +178,33 @@ BRUTE = dict(DRONE,
     contains=(2, 1, 8),                      # half the time, a shield boost
 )
 
-ROBOTS = [DRONE, WASP, BRUTE]
+SENTRY = dict(DRONE,
+    model=6, guns="turret", weapon=W_SENTRY, score=250, light=0.5,
+    strength=30.0, mass=100.0, drag=1.0,
+    fov=[0.0] * NDL,
+    firing_wait=[1.8, 1.4, 1.1, 0.9, 0.7],
+    turn_time=[1.6, 1.3, 1.1, 0.9, 0.8],
+    max_speed=[0] * NDL, circle=[0] * NDL,
+    rapidfire=[1, 1, 2, 2, 3], evade=[0] * NDL, aim=220,
+    behavior=0x80,                           # AIB_STILL: turns and fires, never moves
+)
+
+ROBOTS = [DRONE, WASP, BRUTE, SENTRY]
 
 
-def build(pig, pal6, ham):
+def gun_points(style, pts):
+    """Gun positions from the model's extent: at the nose, a pair at the
+    front corners, or high on a turret's head."""
+    lo, hi = pts.min(axis=0), pts.max(axis=0)
+    mid_y = (lo[1] + hi[1]) / 2
+    if style == "pair":
+        return [(-0.6 * hi[0], mid_y, 0.8 * hi[2]), (0.6 * hi[0], mid_y, 0.8 * hi[2])]
+    if style == "turret":
+        return [(0.0, lo[1] + 0.75 * (hi[1] - lo[1]), hi[2])]
+    return [(0.0, mid_y, 0.95 * hi[2])]
+
+
+def build(pig, pal6, ham, model_points):
     """Fill ham.vclips, ham.weapons, ham.robots, ham.powerups."""
     def frames(name, imgs):
         return [pig.add(f"{name}{i:02d}", S.to_idx(a, pal6), flags=1) for i, a in enumerate(imgs)]
@@ -249,10 +273,16 @@ def build(pig, pal6, ham):
                  robot_hit_vclip=V_SMALL_EXPL, wall_hit_vclip=V_SMALL_EXPL,
                  wall_hit_sound=SND.S_EXPL_SMALL)
     w[W_WASP] = weapon_record(sting)
+    sentry_shot = dict(bitmap=shot("bsentry", 12, (1, 1, 0.8), (1.0, 0.6, 0.1)), blob=1.0,
+                       flash_vclip=V_DRONE_FLASH, flash_sound=SND.S_DRONE_FIRE,
+                       strength=[3, 4, 5, 6, 7], speed=[70, 80, 90, 100, 110],
+                       lifetime=4.0, light=0.6, flash_size=1.4)
+    w[W_SENTRY] = weapon_record(sentry_shot)
     w[W_BRUTE] = weapon_record(heavy)
     ham.weapons = w
 
-    ham.robots = [robot_record(r) for r in ROBOTS]
+    ham.robots = [robot_record(dict(r, guns=gun_points(r["guns"], model_points[r["model"]])))
+                  for r in ROBOTS]
     p = [powerup_record(V_POD, sound=SND.S_PICKUP)] * N_POWERUPS
     p[1] = powerup_record(V_POD_ENERGY, sound=SND.S_PICKUP)       # energy
     p[2] = powerup_record(V_POD_SHIELD, sound=SND.S_PICKUP)       # shield boost
