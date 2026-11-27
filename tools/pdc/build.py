@@ -20,7 +20,8 @@ def mission(levels):
     head = ("name = Pedigree\n"
             "type = normal\n"
             f"num_levels = {len(levels)}\n")
-    return (head + "".join(f"{n}\n" for n in levels) + "num_secrets = 0\n").encode("ascii")
+    return (head + "".join(f"{n}\n" for n in levels) + "num_secrets = 0\n"
+            "briefing = pedigree.tex\nending = pedigree.tex\n").encode("ascii")
 
 
 def music():
@@ -61,6 +62,8 @@ def pictures(pal6, glyphs):
     out = []
     for name, (w, h) in (("menu.pcx", (320, 200)), ("menub.pcx", (640, 480))):
         out.append((name, pcx.build_pcx(art.title_screen(h, w, pal6, glyphs), pal8)))
+    for name, (w, h) in (("brief.pcx", (320, 200)), ("briefb.pcx", (640, 480))):
+        out.append((name, pcx.build_pcx(art.briefing_screen(h, w, pal6), pal8)))
     for name, (w, h), seed in (("scores.pcx", (320, 200), 11), ("scoresb.pcx", (640, 480), 11),
                                ("stars.pcx", (320, 200), 13), ("starsb.pcx", (640, 480), 13)):
         out.append((name, pcx.build_pcx(art.rock(h, w, pal6, seed, lo=0.03, hi=0.2), pal8)))
@@ -76,6 +79,8 @@ def build(out_dir, levels_dir=None):
     files += fonts(pal6, glyphs)
     files += pictures(pal6, glyphs)
     files.append(("descent.tex", text.build_tex(os.path.join(DATA, "text", "strings.txt"))))
+    with open(os.path.join(DATA, "text", "briefing.txt"), encoding="ascii") as f:
+        files.append(("pedigree.tex", f.read().encode("ascii")))     # briefings and ending
     pig = tables.Pig()
     ham = tables.Ham()
     wl = walls.Walls(os.path.join(DATA, "walls"), pal6, pig)

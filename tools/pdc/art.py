@@ -75,3 +75,23 @@ def title_screen(h, w, pal6, glyphs, seed=7):
              (0.85, 0.4, 0.05), (0.7, 0.3, 0.05), (0.55, 0.22, 0.04), (0.45, 0.18, 0.03)]
     stamp_text(idx, word, glyphs, (w - tw) // 2, h // 10, scale, amber, pal6)
     return idx
+
+
+def briefing_screen(h, w, pal6, seed=19):
+    """Behind the briefing text: dark rock with a framed panel where the
+    engine writes (at 20, 22 in a 320x200 picture, scaled for larger)."""
+    idx = rock(h, w, pal6, seed, tint=(0.4, 0.38, 0.36), lo=0.03, hi=0.14)
+    sx, sy = w / 320, h / 200
+    x0, y0, x1, y1 = int(12 * sx), int(14 * sy), int(300 * sx), int(194 * sy)
+    panel = rock(y1 - y0, x1 - x0, pal6, seed + 1, tint=(0.25, 0.3, 0.35), lo=0.03, hi=0.08)
+    idx[y0:y1, x0:x1] = panel
+    edge = P.closest(pal6, [[0.55 * 63, 0.4 * 63, 0.12 * 63]])[0]
+    dark = P.closest(pal6, [[0, 0, 0]])[0]
+    t = max(1, int(sx))
+    idx[y0:y0 + t, x0:x1] = edge
+    idx[y1 - t:y1, x0:x1] = edge
+    idx[y0:y1, x0:x0 + t] = edge
+    idx[y0:y1, x1 - t:x1] = edge
+    idx[y1:y1 + t, x0 + t:x1 + t] = dark
+    idx[y0 + t:y1 + t, x1:x1 + t] = dark
+    return idx

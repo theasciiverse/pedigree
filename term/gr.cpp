@@ -414,9 +414,21 @@ void term_pump()
 	av_keys_expire();
 	if (av_term_quit_requested())
 	{
-		SDL_Event e{};
-		e.type = SDL_QUIT;
-		SDL_PushEvent(&e);
+		/* Ask the engine to quit once; screens that ignore it
+		 * (briefings) get two seconds, then we leave (atexit restores
+		 * the terminal).  Asking on every poll nests quit dialogs
+		 * inside each other without end. */
+		static Uint64 asked;
+		const Uint64 now = SDL_GetTicks64();
+		if (!asked)
+		{
+			asked = now;
+			SDL_Event e{};
+			e.type = SDL_QUIT;
+			SDL_PushEvent(&e);
+		}
+		else if (now - asked > 2000)
+			std::exit(0);
 	}
 }
 

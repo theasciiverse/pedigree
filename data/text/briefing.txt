@@ -1,0 +1,108 @@
+$S1
+$Zbrief.pcx
+$D1 brief.pcx 0 0 20 22 272 166
+$C6
+FIRST LIGHT
+$C2
+Cinder Reach, the upper workings.
+
+Three days ago the mining robots of the
+Reach stopped answering the guild. This
+morning they started shooting.
+
+Your family has flown these tunnels for
+four generations. Your grandmother flew
+the first survey of the Reach. The guild
+called you first.
+$P
+$C6
+ORDERS
+$C2
+Go in through the airlock and clear the
+drones from the tunnels.
+
+The reactor that powers the upper
+workings sits in the red cavern at the
+top of the blue shaft. Destroy it. The
+locked door above the dome opens when it
+blows, and the exit is behind it.
+
+Then get out before the reactor goes.
+$C1
+Good luck, pilot.
+$S2
+$Zbrief.pcx
+$D1 brief.pcx 0 0 20 22 272 166
+$C6
+DEEP SEAM
+$C2
+Halden Deep, the gold workings.
+
+The robots fell back below First Light
+when the reactor blew. Something down
+here is still sending them orders.
+
+Watch for wasps. They are small and fast
+and they come in swarms. The brutes are
+slow, but they hit hard and take a lot
+of punishment. Use missiles on them.
+$P
+$C6
+ORDERS
+$C2
+Follow the gold gallery to the reactor
+hall and destroy the reactor. Two brutes
+guard it.
+
+The exit lies at the end of the blue
+crystal vein, behind a locked door.
+$S3
+$Zbrief.pcx
+$D1 brief.pcx 0 0 20 22 272 166
+$C6
+FOREMAN'S HALL
+$C2
+The deep works.
+
+We know now what is giving the orders.
+The Foreman is the rig that ran the deep
+works: it drilled the seams and sent the
+robots where the gold was. It has
+stopped taking orders from anyone.
+
+It is big and well armoured. When it is
+hurt it cloaks and jumps to another part
+of the mine, so be ready to hunt it.
+$P
+$C6
+ORDERS
+$C2
+Two branches lead off the first tunnel.
+Left, past a sentry, there is a Spray
+Gun. Right, at the foot of the shaft,
+there are Seeker missiles. Take both.
+
+Up the shaft is a metal gallery with an
+energy station and a repair bay. Sit in
+them to fill up.
+
+Destroy the Foreman. Its death opens the
+way out. Then leave, fast.
+$S4
+$Zbrief.pcx
+$D1 brief.pcx 0 0 20 22 272 166
+$C6
+THE MINES ARE QUIET
+$C2
+The Foreman is scrap. Without it the
+robots of the Reach have stopped where
+they stood.
+
+The guild's crews are going back down
+tomorrow. They asked who flew in first,
+and someone said your family's name.
+Nobody was surprised.
+$C1
+
+Thank you for playing Pedigree.
+$S

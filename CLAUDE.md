@@ -174,6 +174,17 @@ half volume, SOURCES.txt), listed in `descent.sng` in the engine's order
 turn). SDL_mixer plays OGG from the hog; MIDI is avoided (it needs a
 soundfont on the player's machine).
 
+Briefings: `data/text/briefing.txt` goes into the hog as `pedigree.tex`
+(plain text) and the mission file names it as briefing and ending.
+`$S<n>` starts the screens before level n (the ending is the number
+after the last level, patched in titles.cpp for our built-in campaign),
+`$Zbrief.pcx` loads the background (no space after `$Z`; `briefb.pcx`
+in high resolution, both drawn by art.py), `$D1 brief.pcx 0 0 20 22 272
+166` places the text box (320x200 units, scaled), `$C<n>` picks a colour
+(6 amber, 2 grey, 1 green), `$P` starts a page, and the file ends with a
+bare `$S`, or the last screen runs on past the end of the text. Lines
+40 characters at most.
+
 Campaign so far (2026-11-27): level01 First Light, level02 Deep Seam
 (gold gallery, wasp nests, two brutes at the reactor hall), level03
 Foreman's Hall (the Spray Gun and Seekers on two branches, a gallery
@@ -225,15 +236,20 @@ orientation, segment, thrust and control state, shields (`sh=`) and
 energy (`en=`) (term/gr.cpp), and every hit on the player (`hurt N by
 type T id I`, collide.cpp). `PEDIGREE_FRAMES=dir` keeps a numbered PPM
 every half second, for looking at a fight afterwards. Player gun points
-more than 5 units from the ship's centre never fire (laser.cpp). When
+more than 5 units from the ship's centre never fire (laser.cpp). `tools/test/keyrun.sh OUT "4:ace\r|2:\r|1:\r|1:\r|..."` plays the game
+with keys on a schedule (a new pilot, New game, first level,
+difficulty; briefings and score screens then want Enter or Space) in a
+fresh HOME, inside a 2 GB memory cap, and leaves frames, the last frame
+and the debug log in OUT; `tools/test/sheet.py` lays frames side by
+side. Always run the game in tests through it, or another memory cap: a
+runaway quit loop once took the whole machine down (2026-11-27). When
 driving it through `script`, the input pipe closing at the end arrives as
 Ctrl-D (fire plus slide right); a key sent in the same instant as the
-Enter that starts the game can be lost. Drive it through `script` with keys piped in, e.g.
-`(sleep 4; printf 'ace\r') | HOME=... PEDIGREE_FRAME=... script -qe -c
-"stty cols 100 rows 30; timeout 12 ./build/term/d2x-rebirth/d2x-rebirth
--nosound -nomusic -hogdir build/data" out.txt`. Errors from `Error()` go
-to stderr only and are lost behind the picture; read gamelog.txt with
-`-verbose`, or run under `gdb -batch -ex run -ex bt`.
+Enter that starts the game can be lost. A quit signal asks the engine
+to quit once and exits two seconds later if a screen ignores it
+(term/gr.cpp). Errors from `Error()` go to stderr only and are lost
+behind the picture; read gamelog.txt with `-verbose`, or run under
+`gdb -batch -ex run -ex bt`.
 
 ## Free content to draw on (checked 2026-11-27)
 

@@ -81,25 +81,10 @@ def flash(n, frames, colour):
     return out
 
 
-def sparkle(n, frames, colour=(0.4, 0.7, 1.0)):
-    """Warp-in: a ring of sparks bursting outward. It is drawn around the
-    ship, so it starts near the edge: from the cockpit it is off screen."""
-    rng = np.random.default_rng(17)
-    ang = rng.uniform(0, 2 * math.pi, 14)
-    rad = rng.uniform(0.6, 0.75, 14)
-    out = []
-    for f in range(frames):
-        p = f / max(frames - 1, 1)
-        a = np.zeros((n, n, 4))
-        for t, r0 in zip(ang, rad):
-            r = r0 + 0.3 * p
-            x = int(round((n - 1) / 2 + r * (n / 2) * math.cos(t)))
-            y = int(round((n - 1) / 2 + r * (n / 2) * math.sin(t)))
-            if 0 <= x < n and 0 <= y < n:
-                a[y, x, :3] = np.clip(np.array(colour) + 0.3 * (1 - p), 0, 1)
-                a[y, x, 3] = 1.0
-        out.append(a)
-    return out
+def sparkle(n, frames):
+    """Warp-in: the engine draws it around the player's own ship, so from
+    the cockpit anything in it covers the view. It stays clear."""
+    return [np.zeros((n, n, 4)) for _ in range(frames)]
 
 
 def pod(n, frames, colour=(0.3, 1.0, 0.8)):
