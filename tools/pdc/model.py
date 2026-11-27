@@ -1,0 +1,125 @@
+"""Polygon models: the engine's model bytecode (similar/3d/interp.cpp) and
+the polymodel record the HAM carries (polyobj.cpp, 734 bytes).
+
+One sub-model, flat-shaded convex shapes for now: every face is drawn
+only when it faces the viewer, so a convex shape needs no sorting.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+import struct
+
+import numpy as np
+
+F1 = 65536
+OP_EOF, OP_DEFPOINTS, OP_FLATPOLY = 0, 1, 2
+
+
+def fx(v):
+    return int(round(v * F1))
+
+
+def vec(v):
+    return struct.pack("<3i", *(fx(c) for c in v))
+
+
+def rgb15(r, g, b):
+    """0..1 floats to the engine's packed r5g5b5."""
+    q = [max(0, min(31, int(round(c * 31)))) for c in (r, g, b)]
+    return (q[0] << 10) | (q[1] << 5) | q[2]
+
+
+class Model:
+    def __init__(self, points, faces):
+        """points: list of (x, y, z); faces: list of (vertex indices, rgb),
+        vertices counter-clockwise seen from outside."""
+        self.points = np.asarray(points, dtype=np.float64)
+        self.faces = faces
+
+    def data(self):
+        p = self.points
+        out = bytearray(struct.pack("<HH", OP_DEFPOINTS, len(p)))
+        for v in p:
+            out += vec(v)
+        centre = p.mean(axis=0)
+        for verts, colour in self.faces:
+            q = p[list(verts)]
+            c = q.mean(axis=0)
+            n = np.cross(q[1] - q[0], q[2] - q[1])
+            n /= np.linalg.norm(n)
+            # The engine wants outward normals; keep ours honest.
+            if np.dot(n, c - centre) < 0:
+                n = -n
+                verts = list(reversed(verts))
+            nv = len(verts)
+            out += struct.pack("<HH", OP_FLATPOLY, nv) + vec(c) + vec(n)
+            out += struct.pack("<H", rgb15(*colour))
+            idx = list(verts) + [0] * (((nv & ~1) + 1) - nv)
+            out += struct.pack(f"<{len(idx)}H", *idx)
+        out += struct.pack("<HH", OP_EOF, 0)
+        return bytes(out)
+
+    def record(self, data_size):
+        """The polymodel header the HAM stores before all model data."""
+        p = self.points
+        mins, maxs = p.min(axis=0), p.max(axis=0)
+        rad = float(np.linalg.norm(p, axis=1).max())
+        zero = (0.0, 0.0, 0.0)
+        out = struct.pack("<B3xI4x", 1, data_size)
+        out += struct.pack("<10i", *([0] * 10))                 # submodel_ptrs
+        out += b"".join(vec(zero) for _ in range(10))           # offsets
+        out += b"".join(vec(zero) for _ in range(10))           # norms
+        out += b"".join(vec(zero) for _ in range(10))           # pnts
+        out += struct.pack("<10i", fx(rad), *([0] * 9))         # rads
+        out += bytes([0xFF] + [0] * 9)                          # parents
+        out += vec(mins) + b"".join(vec(zero) for _ in range(9))
+        out += vec(maxs) + b"".join(vec(zero) for _ in range(9))
+        out += vec(mins) + vec(maxs) + struct.pack("<i", fx(rad))
+        out += struct.pack("<BHB", 0, 0, 0)     # n_textures, first_texture, simpler
+        assert len(out) == 734, len(out)
+        return out
+
+
+def hull_faces(points):
+    """Faces of the convex hull of a few points (brute force), as index
+    triples; coplanar faces stay as separate triangles."""
+    p = np.asarray(points, dtype=np.float64)
+    n = len(p)
+    faces = []
+    for i in range(n):
+        for j in range(i + 1, n):
+            for k in range(j + 1, n):
+                nrm = np.cross(p[j] - p[i], p[k] - p[i])
+                if np.linalg.norm(nrm) < 1e-9:
+                    continue
+                d = (p - p[i]) @ nrm
+                if (d <= 1e-9).all():
+                    faces.append((i, k, j))
+                elif (d >= -1e-9).all():
+                    faces.append((i, j, k))
+    return faces
+
+
+def player_ship():
+    """A dart: nose, swept wings, canopy, belly and tail. Forward is +z."""
+    pts = [
+        (0.0, 0.0, 4.5),        # nose
+        (-3.2, 0.0, -2.5),      # left wing tip
+        (3.2, 0.0, -2.5),       # right wing tip
+        (0.0, 1.2, -1.5),       # canopy top
+        (0.0, -0.9, -1.8),      # belly
+        (0.0, 0.2, -3.0),       # tail
+    ]
+    p = np.asarray(pts)
+    faces = []
+    for f in hull_faces(pts):
+        q = p[list(f)]
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        n /= np.linalg.norm(n)
+        if n[2] < -0.5:
+            colour = (1.0, 0.55, 0.15)      # engines at the back
+        elif n[1] > 0:
+            colour = (0.3, 0.7, 0.9) if f[0] == 0 and 3 in f else (0.55, 0.6, 0.7)
+        else:
+            colour = (0.3, 0.33, 0.4)
+        faces.append((f, colour))
+    return Model(pts, faces)

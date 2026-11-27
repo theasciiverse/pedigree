@@ -1,0 +1,13 @@
+# Walls: our name, source file in nburri/d2xx-ai-textures packs/corona/
+# (CC0 1.0, Nicolas Burri, made from text prompts only), what it is for.
+# Names are at most 8 characters. Overlays have transparent parts.
+greyrock rock072.png  base: grey rock
+brnrock  rock160.png  base: brown rock
+bluerock rock174.png  base: blue crystal rock
+redrock  rock107.png  base: red rock
+goldrock rock300.png  base: cracked gold rock
+plate    metl003.png  base: dark metal plate
+panel    metl087.png  base: light metal panel
+tread    ceil014.png  base: tread plate
+lamp1    ceil008.png  overlay: round warm lamp
+lamp2    ceil025.png  overlay: round white lamp

@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 
-from . import art, font, hog, palette as P, pcx, tables, text
+from . import art, font, gauges, hog, level, model, palette as P, pcx, tables, text, walls
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
@@ -62,8 +62,20 @@ def build(out_dir):
     files += fonts(pal6, glyphs)
     files += pictures(pal6, glyphs)
     files.append(("descent.tex", text.build_tex(os.path.join(DATA, "text", "strings.txt"))))
-    files.append(("descent2.ham", tables.Ham().build()))
-    files.append(("groupa.pig", tables.Pig().build()))
+    pig = tables.Pig()
+    ham = tables.Ham()
+    wl = walls.Walls(os.path.join(DATA, "walls"), pal6, pig)
+    ham.textures = wl.textures
+    ham.models = [model.player_ship()]
+    ham.gauges = gauges.add(pig, pal6)
+    ham.player_ship["model"] = 0
+    files.append(("descent2.ham", ham.build()))
+    files.append(("groupa.pig", pig.build()))
+    for lname in sorted(os.listdir(os.path.join(DATA, "levels"))):
+        if lname.endswith(".txt"):
+            with open(os.path.join(DATA, "levels", lname)) as f:
+                lv = level.Level(f.read(), wl)
+            files.append((lname[:-4] + ".rl2", lv.build()))
     snd = tables.Sounds().build()
     files += [("descent2.s22", snd), ("descent2.s11", snd)]
     files.append(("pedigree.mn2", mission()))

@@ -106,15 +106,40 @@ The engine looks for `pedigree.hog` and the built-in campaign
   Never a trailing space in strings.txt.
 - `tables.py`: the HAM (game tables), PIG (bitmaps) and S22/S11 (sounds).
   The HAM layout is bm_read_all's order in similar/main/bm.cpp and ends
-  with the full 2620-entry bitmap translation table. All lists are empty
-  so far: the menus run, a level does not yet.
+  with the full 2620-entry bitmap translation table.
+- `walls.py`: `data/walls/*.png` (64x64) into the PIG and the texture
+  list; texture numbers follow `data/walls/SOURCES.txt`, which also says
+  where each wall came from. `import_walls.py` brings walls in from
+  nburri/d2xx-ai-textures (CC0, Nicolas Burri) under our names.
+- `model.py`: polygon models in the engine's bytecode (interp.cpp) with
+  their 734-byte HAM record; flat-shaded convex hulls for now (the player
+  ship is model 0).
+- `gauges.py`: HUD pictures: our reticle (cross, gun pips, missile ticks)
+  and lives icon in low and doubled high resolution; every other gauge
+  slot is a blank, so no placeholder boxes show.
+- `level.py`: levels drawn as text, `data/levels/*.txt` into `.rl2`
+  (version 8 mine, game data version 31): stacked layers of characters,
+  one 20-unit cube per character, its letter the wall set (`g b u r o m`,
+  upper case adds a ceiling lamp), `@` the start facing up the page.
+  Static light is computed per corner from the lamps. No doors, robots,
+  reactor or exit yet.
+
+First flight 2026-11-27: `level01.txt` ("First Light", 54 cubes, a metal
+start room, rock tunnels, a shaft up to a cavern) loads, renders and
+flies; walls stop the ship. Keys are the engine's defaults: W/S thrust,
+A/D slide, arrows turn, Q/E bank, C/X slide up/down.
 
 Parallax's own compiler (`bmread.cpp`, editor builds only) reads
 BITMAPS.TBL and writes a PIG but no longer a HAM, so we write both
 ourselves.
 
 Testing: `PEDIGREE_FRAME=path.ppm` makes the game keep its latest frame
-as a PPM. Drive it through `script` with keys piped in, e.g.
+as a PPM. `PEDIGREE_DEBUG=path` appends every key event the terminal
+layer gives the engine and, four times a second, the ship's position,
+orientation, segment, thrust and control state (term/gr.cpp). When
+driving it through `script`, the input pipe closing at the end arrives as
+Ctrl-D (fire plus slide right); a key sent in the same instant as the
+Enter that starts the game can be lost. Drive it through `script` with keys piped in, e.g.
 `(sleep 4; printf 'ace\r') | HOME=... PEDIGREE_FRAME=... script -qe -c
 "stty cols 100 rows 30; timeout 12 ./build/term/d2x-rebirth/d2x-rebirth
 -nosound -nomusic -hogdir build/data" out.txt`. Errors from `Error()` go

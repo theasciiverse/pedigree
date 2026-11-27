@@ -35,6 +35,9 @@
 #include "d_range.h"
 #include "physfsx.h"
 #include "pedigree_term.h"
+#include "object.h"
+#include "kconfig.h"
+#include "timer.h"
 
 extern "C" {
 #include "av_keys.h"
@@ -222,6 +225,13 @@ SDL_Keycode sdl_key(unsigned code)
 
 void push_key(SDL_Keycode sym, bool down)
 {
+	if (const char *const dbg = std::getenv("PEDIGREE_DEBUG"))
+		if (FILE *f = std::fopen(dbg, "a"))
+		{
+			std::fprintf(f, "key %d %s scan=%d t=%u\n", static_cast<int>(sym), down ? "down" : "up",
+				static_cast<int>(SDL_GetScancodeFromKey(sym)), SDL_GetTicks());
+			std::fclose(f);
+		}
 	if (sym == SDLK_UNKNOWN)
 		return;
 	SDL_Event e{};
@@ -385,10 +395,13 @@ void term_set_picture(int n)
 	av_render_switch(backend, &cfg);
 }
 
+void debug_tick();
+
 void term_pump()
 {
 	if (!term_up)
 		return;
+	debug_tick();
 	if (av_term_size(&term_cols, &term_rows))
 	{
 		find_cell_size();
@@ -587,6 +600,41 @@ void gr_palette_read(palette_array_t &pal)
 		pal[i].r = ((colours[i] >> 16) & 0xff) / 4;
 		pal[i].g = ((colours[i] >> 8) & 0xff) / 4;
 		pal[i].b = (colours[i] & 0xff) / 4;
+	}
+}
+
+}
+
+namespace pedigree {
+
+/* PEDIGREE_DEBUG=file: once a second, where the ship is and how it is
+ * driven (a test aid; nothing is written without the variable). */
+void debug_tick()
+{
+	static const char *const path = std::getenv("PEDIGREE_DEBUG");
+	static fix64 last;
+	if (!path)
+		return;
+	const fix64 now = timer_query();
+	if (now - last < F1_0 / 4)
+		return;
+	last = now;
+	if (FILE *f = std::fopen(path, "a"))
+	{
+		const auto o = dsx::ConsoleObject;
+		if (o)
+			std::fprintf(f, "t=%lld f=%d,%d,%d r=%d,%d,%d u=%d,%d,%d pos=%d,%d,%d seg=%u ctl=%u mov=%u vel=%d,%d,%d thrust=%d,%d,%d ft=%d acc=%d rev=%d sl=%d fwd=%d side=%d mz=%d\n",
+				static_cast<long long>((now * 100) >> 16),
+				o->orient.fvec.x, o->orient.fvec.y, o->orient.fvec.z, o->orient.rvec.x, o->orient.rvec.y, o->orient.rvec.z,
+				o->orient.uvec.x, o->orient.uvec.y, o->orient.uvec.z, o->pos.x >> 16, o->pos.y >> 16, o->pos.z >> 16,
+				static_cast<unsigned>(o->segnum), static_cast<unsigned>(o->control_source),
+				static_cast<unsigned>(o->movement_source),
+				o->mtype.phys_info.velocity.x, o->mtype.phys_info.velocity.y, o->mtype.phys_info.velocity.z,
+				o->mtype.phys_info.thrust.x, o->mtype.phys_info.thrust.y, o->mtype.phys_info.thrust.z,
+				static_cast<int>(FrameTime), int{dsx::Controls.state.accelerate}, int{dsx::Controls.state.reverse},
+				int{dsx::Controls.state.key_slide_left}, dsx::Controls.forward_thrust_time, dsx::Controls.sideways_thrust_time,
+				dsx::Controls.mouse_axis[2]);
+		std::fclose(f);
 	}
 }
 

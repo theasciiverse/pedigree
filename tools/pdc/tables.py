@@ -37,6 +37,8 @@ class Ham:
         self.player_ship = dict(model=-1, expl_vclip=-1, mass=4.0, drag=0.033,
                                 max_thrust=7.8, wiggle=0.5, max_rotthrust=0.14,
                                 gun_points=[(0, 0, 0)] * N_PLAYER_GUNS)
+        self.models = []            # model.Model
+        self.gauges = ([], [])      # low and high resolution bitmap indices
         self.first_multi_bitmap = 0
         self.marker_model = -1
 
@@ -54,8 +56,16 @@ class Ham:
         out += i32(0)               # robot joints
         out += i32(0)               # weapon types
         out += i32(0)               # power-up types
-        out += i32(0)               # polygon models (no dying/dead lists)
-        out += i32(0)               # gauges (lo and hi lists)
+        out += i32(len(self.models))  # polygon models
+        datas = [m.data() for m in self.models]
+        for m, d in zip(self.models, datas):
+            out += m.record(len(d))
+        out += b"".join(datas)
+        out += i32(*([-1] * len(self.models))) if self.models else b""  # dying
+        out += i32(*([-1] * len(self.models))) if self.models else b""  # dead
+        lo, hi = self.gauges
+        out += i32(len(lo))         # gauges, low then high resolution
+        out += struct.pack(f"<{len(lo)}H", *lo) + struct.pack(f"<{len(hi)}H", *hi)
         out += i32(0)               # object bitmaps (and their pointers)
         ps = self.player_ship
         out += i32(ps["model"], ps["expl_vclip"], fix(ps["mass"]), fix(ps["drag"]),

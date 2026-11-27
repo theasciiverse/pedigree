@@ -1,0 +1,230 @@
+"""Levels drawn as text: data/levels/*.txt into the engine's level file
+(.rl2: mine data, then game data; read by load_level in
+similar/main/gamesave.cpp and load_mine_data_compiled in gamemine.cpp).
+
+A level is a stack of layers, bottom first. Each layer is a grid of
+characters; every character that is not a space or '.' is an open cube,
+20 units on a side, and says what its walls are made of:
+
+    g grey rock   b brown rock   u blue rock   r red rock   o gold rock
+    m metal room (panel walls, tread floor, plate ceiling)
+
+Upper case is the same with a lamp in the ceiling. '@' is the start: a
+metal cube, facing up the page. Up the page is +z, right is +x, a layer
+higher is +y. Neighbouring open cubes join; every closed side gets a wall.
+
+    name = First Light
+    layer
+      ggG
+      g
+      @
+    layer
+      ...
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+import struct
+
+import numpy as np
+
+CELL = 20.0
+F1 = 65536
+LEVEL_VERSION = 8
+GAME_VERSION = 31
+
+THEMES = {
+    "g": ("greyrock", "greyrock", "greyrock", "lamp1"),
+    "b": ("brnrock", "brnrock", "brnrock", "lamp1"),
+    "u": ("bluerock", "bluerock", "bluerock", "lamp2"),
+    "r": ("redrock", "redrock", "redrock", "lamp1"),
+    "o": ("goldrock", "goldrock", "goldrock", "lamp1"),
+    "m": ("panel", "tread", "plate", "lamp2"),
+}
+
+# Side order (Side_to_verts in common/main/cglobal.cpp): left, top, right,
+# bottom, back, front; for axis-aligned cubes from the editor's corner
+# layout that is -x, +y, +x, -y, +z, -z.
+SIDE_DIR = [(-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+SIDE_TO_VERTS = [(7, 6, 2, 3), (0, 4, 7, 3), (0, 1, 5, 4),
+                 (2, 6, 5, 1), (4, 5, 6, 7), (3, 2, 1, 0)]
+# Corner offsets (in cells) of the eight segment vertices, from
+# med_create_new_segment: 0..3 at -z, 4..7 at +z.
+CORNERS = [(1, 1, 0), (1, 0, 0), (0, 0, 0), (0, 1, 0),
+           (1, 1, 1), (1, 0, 1), (0, 0, 1), (0, 1, 1)]
+
+
+def fx(v):
+    return int(round(v * F1))
+
+
+def vec(v):
+    return struct.pack("<3i", *(fx(c) for c in v))
+
+
+def parse(text):
+    name, layers, cur = "Unnamed", [], None
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if line.lstrip().startswith("#"):
+            continue
+        if line.startswith("name ="):
+            name = line.split("=", 1)[1].strip()
+        elif line.strip() == "layer":
+            cur = []
+            layers.append(cur)
+        elif cur is not None:
+            cur.append(line)
+    cells = {}
+    for y, rows in enumerate(layers):
+        depth = len(rows)
+        for r, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch in " .":
+                    continue
+                z = depth - 1 - r           # up the page is +z
+                cells[(x, y, z)] = ch
+    return name, cells
+
+
+class Level:
+    def __init__(self, text, walls):
+        self.name, self.cells = parse(text)
+        self.walls = walls
+        self.order = sorted(self.cells, key=lambda c: (c[1], -c[2], c[0]))
+        self.segnum = {c: i for i, c in enumerate(self.order)}
+        self.verts, self.vertnum = [], {}
+        for c in self.order:
+            for off in CORNERS:
+                p = tuple(a + b for a, b in zip(c, off))
+                if p not in self.vertnum:
+                    self.vertnum[p] = len(self.verts)
+                    self.verts.append(p)
+        self.lamps = [np.array(c, dtype=np.float64) + (0.5, 0.95, 0.5)
+                      for c in self.order if self.cells[c].isupper()]
+        starts = [c for c in self.order if self.cells[c] == "@"]
+        if len(starts) != 1:
+            raise ValueError(f"level {self.name}: needs exactly one '@'")
+        self.start = starts[0]
+
+    def theme(self, c):
+        ch = self.cells[c]
+        return THEMES["m" if ch == "@" else ch.lower()]
+
+    def light_at(self, p):
+        """Static light at a corner, 0..1: some ambient plus each lamp."""
+        q = np.asarray(p, dtype=np.float64)
+        l = 0.22
+        for lp in self.lamps:
+            d2 = float(((q - lp) ** 2).sum())
+            l += 0.9 / (1.0 + d2 / 2.5)
+        return min(l, 1.0)
+
+    def uv(self, side, p):
+        x, y, z = p
+        if side in (1, 3):              # ceiling, floor
+            return x, z
+        if side in (0, 2):              # walls along z
+            return z if side == 0 else -z, -y
+        return -x if side == 4 else x, -y
+
+    def mine(self):
+        out = bytearray(struct.pack("<Bhh", 0, len(self.verts), len(self.order)))
+        for p in self.verts:
+            out += vec(tuple(c * CELL for c in p))
+        tex = self.walls.number
+        for c in self.order:
+            children, mask = [], 0
+            for s, d in enumerate(SIDE_DIR):
+                n = tuple(a + b for a, b in zip(c, d))
+                if n in self.segnum:
+                    mask |= 1 << s
+                    children.append(self.segnum[n])
+            out += struct.pack("<B", mask)
+            out += struct.pack(f"<{len(children)}H", *children)
+            vnums = [self.vertnum[tuple(a + b for a, b in zip(c, off))] for off in CORNERS]
+            out += struct.pack("<8H", *vnums)
+            out += struct.pack("<B", 0)         # no walls
+            wall, floor, ceil, lamp = self.theme(c)
+            for s in range(6):
+                if mask & (1 << s):
+                    continue
+                base = tex(floor if s == 3 else ceil if s == 1 else wall)
+                over = tex(lamp) if (s == 1 and self.cells[c].isupper()) else None
+                out += struct.pack("<H", base | (0x8000 if over is not None else 0))
+                if over is not None:
+                    out += struct.pack("<H", over)
+                for k in SIDE_TO_VERTS[s]:
+                    p = self.verts[vnums[k]]
+                    u, v = self.uv(s, p)
+                    l = self.light_at(p)
+                    out += struct.pack("<hhH", fx(u) >> 5, fx(v) >> 5, fx(l) >> 1)
+        for c in self.order:
+            light = self.light_at(np.array(c) + 0.5)
+            out += struct.pack("<BBBBi", 0, 0xFF, 0xFF, 0, fx(light))
+        return bytes(out)
+
+    def player(self):
+        pos = tuple((a + 0.5) * CELL for a in self.start)
+        o = bytearray(struct.pack("<BBBBBBH", 4, 0, 4, 1, 1, 0, self.segnum[self.start]))
+        o += vec(pos) + vec((1, 0, 0)) + vec((0, 1, 0)) + vec((0, 0, 1))
+        o += struct.pack("<ii", fx(4.0), fx(100.0)) + vec(pos)
+        o += struct.pack("<BBB", 0, 0, 0)               # contains nothing
+        o += vec((0, 0, 0)) + vec((0, 0, 0))            # velocity, thrust
+        o += struct.pack("<iii", fx(4.0), fx(0.033), 0)  # mass, drag, brakes
+        o += vec((0, 0, 0)) + vec((0, 0, 0))            # rotvel, rotthrust
+        o += struct.pack("<hh", 0, 0)                   # turnroll, flags
+        o += struct.pack("<i", 0) + bytes(60)           # model 0, anim angles
+        o += struct.pack("<ii", 0, -1)                  # subobj flags, no override
+        return bytes(o)
+
+    def game(self, base):
+        """Game data, with file offsets counted from `base`."""
+        objects = [self.player()]
+        head = bytearray(struct.pack("<hhi", 0x6705, GAME_VERSION, 0))
+        head += self.name.encode("ascii")[:14].ljust(15, b"\0")
+        head += struct.pack("<i", 1)
+        offsets_at = len(head)
+        # (offset, count, size) entries, patched below.
+        entries = [("player", 0, 0), ("object", len(objects), 264), ("walls", 0, 24),
+                   ("doors", 0, 16), ("triggers", 0, 52), ("links", 0, 0),
+                   ("control", 1, 42), ("matcen", 0, 20), ("dl_indices", 0, 6),
+                   ("delta_light", 0, 8)]
+        head += struct.pack("<ii", -1, 0)               # player: offset, size
+        for _name, n, size in entries[1:]:
+            head += struct.pack("<iii", -1, n, size)
+        head += (self.name + "\n").encode("ascii")
+        head += struct.pack("<h", 0)                    # no model names
+        pos = {}
+        body = bytearray()
+        pos["player"] = len(head)
+        pos["object"] = len(head)
+        body += b"".join(objects)
+        pos["walls"] = pos["doors"] = pos["links"] = len(head) + len(body)
+        pos["triggers"] = len(head) + len(body)
+        pos["control"] = len(head) + len(body)
+        body += struct.pack("<h", 0) + bytes(40)        # no reactor links
+        pos["matcen"] = pos["dl_indices"] = pos["delta_light"] = len(head) + len(body)
+        # Patch the offsets (file-absolute).
+        at = offsets_at
+        struct.pack_into("<i", head, at, base + pos["player"])
+        at += 8
+        for name, _n, _s in entries[1:]:
+            struct.pack_into("<i", head, at, base + pos[name])
+            at += 12
+        return bytes(head + body)
+
+    def build(self, palette_name="groupa.256"):
+        top = bytearray(b"LVLP")
+        top += struct.pack("<iii", LEVEL_VERSION, 0, 0)
+        top += struct.pack("<ihb", 0, 0, 0)             # unused since version 8
+        top += (palette_name + "\n").encode("ascii")
+        top += struct.pack("<ii", 30, -1)               # reactor: blast time, strength
+        top += struct.pack("<i", 0)                     # no flickering lights
+        top += struct.pack("<i", 0)                     # secret return segment
+        for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):     # its orientation (r, f, u)
+            top += vec(v)
+        mine = self.mine()
+        mine_at = len(top)
+        game_at = mine_at + len(mine)
+        struct.pack_into("<ii", top, 8, mine_at, game_at)
+        return bytes(top) + mine + self.game(game_at)
