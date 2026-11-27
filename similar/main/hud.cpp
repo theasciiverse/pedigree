@@ -28,6 +28,9 @@
 #include "gamefont.h"
 #include "text.h"
 #include "playsave.h"
+#if DXX_USE_TERM
+#include "pedigree_hud.h"
+#endif
 #include "countarray.h"
 #include "d_levelstate.h"
 
@@ -104,10 +107,21 @@ void HUD_render_message_frame(grs_canvas &canvas)
 			i = e - HUD_MAX_NUM_DISP;
 		if (strlen(i->message) > 38)
 			HUD_toolong = 1;
+#if DXX_USE_TERM
+		/* Pedigree: shown as terminal text (term/av_overlay.c). */
+		const char *lines[PEDIGREE_HUD_MESSAGES];
+		int n{};
+		for (; i != e && n < PEDIGREE_HUD_MESSAGES; ++i)
+			lines[n++] = &i->message[0u];
+		pedigree_hud_messages(lines, n);
+		(void)y;
+		(void)line_spacing;
+#else
 		for (; i != e; ++i )	{
 			gr_string(canvas, game_font, 0x8000, y, &i->message[0u]);
 			y += line_spacing;
 		}
+#endif
 	}
 }
 }

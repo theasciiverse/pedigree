@@ -55,7 +55,9 @@ This folder is a git repo on DXX-Rebirth (remote `upstream`, full history;
   terminal text. gauges.cpp reports them while drawing the HUD
   (`term/pedigree_hud.h`) and no longer draws its own corner text in the
   term build; gr_flip hands each frame's report over, so menus and
-  briefings leave the bar empty. Text menus over the picture are not
+  briefings leave the bar empty. HUD messages (pick-ups, warnings) are
+  terminal text too, centred in the top rows over the picture darkened
+  (hud.cpp reports them). Text menus over the picture are not
   done yet.
 - Engine hooks, each marked `Pedigree:` and behind `DXX_USE_TERM`: `main`
   strips our options (`--video=`, `--symbols=`), `event_poll` pumps the
@@ -281,7 +283,8 @@ fresh HOME, inside a 2 GB memory cap, and leaves frames, the last frame
 and the debug log in OUT; `tools/test/sheet.py` lays frames side by
 side, and `tools/test/screen.py OUT/out.txt screen.png` replays the
 recorded terminal stream into a picture of the whole screen (picture
-plus status line; the frames hold only the engine's canvas). Always run the game in tests through it, or another memory cap: a
+plus status line; the frames hold only the engine's canvas); with
+`--message` it stops at the first frame showing a message. Always run the game in tests through it, or another memory cap: a
 runaway quit loop once took the whole machine down (2026-11-27). When
 driving it through `script`, the input pipe closing at the end arrives as
 Ctrl-D (fire plus slide right); a key sent in the same instant as the

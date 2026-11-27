@@ -2,7 +2,9 @@
 and draw it: what the player's terminal showed at the end, status line and
 all, which the engine's own frames (PEDIGREE_FRAMES) do not include.
 
-    python3 tools/test/screen.py OUT/out.txt screen.png [COLS ROWS]
+    python3 tools/test/screen.py OUT/out.txt screen.png [COLS ROWS] [--message]
+
+With --message, the first frame showing a message in the top row.
 
 Understands what our frontend sends: cursor moves, 24-bit colours, reset,
 and characters; half blocks (U+2580) are drawn as two colours, any other
@@ -15,10 +17,12 @@ import sys
 
 from PIL import Image, ImageDraw
 
-CSI = re.compile(rb"\x1b\[([0-9;?]*)([A-Za-z])")
+CSI = re.compile(r"\x1b\[([0-9;?]*)([A-Za-z])")
 
 
-def replay(data, cols, rows):
+def replay(data, cols, rows, stop=None):
+    """The grid at the end of data, or at the first frame end (the
+    synchronised-output close, ESC [?2026l) where stop(grid) is true."""
     grid = [[(" ", (200, 200, 200), (0, 0, 0)) for _ in range(cols)] for _ in range(rows)]
     r = c = 0
     fg, bg = (200, 200, 200), (0, 0, 0)
@@ -28,12 +32,12 @@ def replay(data, cols, rows):
     while i < n:
         ch = text[i]
         if ch == "\x1b" and i + 1 < n and text[i + 1] == "[":
-            m = re.match(r"\x1b\[([0-9;?]*)([A-Za-z])", text[i:])
+            m = CSI.match(text, i)
             if not m:
                 i += 1
                 continue
             args, cmd = m.group(1), m.group(2)
-            i += m.end()
+            i = m.end()
             if cmd == "H":
                 p = [int(x) if x else 1 for x in args.split(";")] if args else [1, 1]
                 r, c = p[0] - 1, (p[1] if len(p) > 1 else 1) - 1
@@ -53,6 +57,8 @@ def replay(data, cols, rows):
                     k += 1
             elif cmd == "C":
                 c += int(args or 1)
+            elif cmd == "l" and args == "?2026" and stop and stop(grid):
+                return grid
             continue
         if ch == "\x1b":
             i += 1
@@ -90,11 +96,17 @@ def draw(grid, out, cw=8, chh=16):
 
 def main():
     path, out = sys.argv[1], sys.argv[2]
-    cols = int(sys.argv[3]) if len(sys.argv) > 3 else 100
-    rows = int(sys.argv[4]) if len(sys.argv) > 4 else 30
+    args = [a for a in sys.argv[3:] if not a.startswith("--")]
+    cols = int(args[0]) if args else 100
+    rows = int(args[1]) if len(args) > 1 else 30
     with open(path, "rb") as f:
         data = f.read()
-    # The last few frames are enough: start after a late clear or home.
+    if "--message" in sys.argv:
+        def top_text(grid):
+            return any(ch.isalpha() for ch, _, _ in grid[0])
+        draw(replay(data, cols, rows, top_text), out)
+        return 0
+    # The last few frames are enough.
     cut = max(0, len(data) - 3_000_000)
     draw(replay(data[cut:], cols, rows), out)
     return 0

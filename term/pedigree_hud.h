@@ -24,6 +24,11 @@ struct pedigree_hud {
 /* Engine thread, while drawing the HUD of a frame in flight. */
 void pedigree_hud_report(const struct pedigree_hud *hud);
 
+/* Engine thread, while drawing the HUD messages of a frame (hud.cpp):
+ * the lines on show now, oldest first; n is 0 when there are none. */
+#define PEDIGREE_HUD_MESSAGES 3
+void pedigree_hud_messages(const char *const *lines, int n);
+
 /* Engine thread, after each finished frame: what was reported during it
  * becomes what the status line shows (nothing reported: not in flight). */
 void pedigree_hud_frame_done(void);

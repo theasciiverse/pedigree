@@ -32,6 +32,19 @@
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static struct pedigree_hud reported, shown;
 static int have_reported, in_flight;
+static char msg_reported[PEDIGREE_HUD_MESSAGES][80], msg_shown[PEDIGREE_HUD_MESSAGES][80];
+static int n_msg_reported, n_msg_shown;
+
+void pedigree_hud_messages(const char *const *lines, int n)
+{
+    int i;
+
+    if (n > PEDIGREE_HUD_MESSAGES)
+        n = PEDIGREE_HUD_MESSAGES;
+    for (i = 0; i < n; i++)
+        snprintf(msg_reported[i], sizeof msg_reported[i], "%s", lines[i]);
+    n_msg_reported = n;
+}
 
 void pedigree_hud_report(const struct pedigree_hud *hud)
 {
@@ -46,6 +59,9 @@ void pedigree_hud_frame_done(void)
     if (have_reported)
         shown = reported;
     have_reported = 0;
+    n_msg_shown = in_flight ? n_msg_reported : 0;
+    memcpy(msg_shown, msg_reported, sizeof msg_shown);
+    n_msg_reported = 0;
     pthread_mutex_unlock(&lock);
 }
 
@@ -141,14 +157,61 @@ static void build(line *l, int cols)
     }
 }
 
+/* The messages on show now (copied under the lock). */
+static int take_messages(char out[PEDIGREE_HUD_MESSAGES][80])
+{
+    int n;
+
+    pthread_mutex_lock(&lock);
+    n = n_msg_shown;
+    memcpy(out, msg_shown, sizeof msg_shown);
+    pthread_mutex_unlock(&lock);
+    return n;
+}
+
+#define C_MESSAGE   RGB(150, 255, 140)
+
+static uint32_t darken(uint32_t a, uint32_t b)
+{
+    unsigned r = (((a >> 16) & 255) + ((b >> 16) & 255)) / 2;
+    unsigned g = (((a >> 8) & 255) + ((b >> 8) & 255)) / 2;
+    unsigned bl = ((a & 255) + (b & 255)) / 2;
+
+    return RGB(r * 30 / 100, g * 30 / 100, bl * 30 / 100);
+}
+
 void av_overlay_apply_cells(int cols, int rows, uint32_t *top, uint32_t *bot,
                             uint32_t *ch, size_t stride)
 {
     static line l;
-    int c;
+    char msgs[PEDIGREE_HUD_MESSAGES][80];
+    int c, n, m;
 
     if (rows < 2 || cols < 1)
         return;
+    /* Messages: centred in the top rows, over the picture darkened. */
+    n = take_messages(msgs);
+    for (m = 0; m < n && m < rows - 1; m++) {
+        int len = (int)strlen(msgs[m]), c0 = (cols - len) / 2, k;
+
+        if (c0 < 0)
+            c0 = 0;
+        for (k = -1; k <= len && c0 + k < cols; k++) {
+            size_t at;
+            uint32_t *t, *b, *x;
+
+            if (c0 + k < 0)
+                continue;
+            at = ((size_t)m * cols + (c0 + k)) * stride;
+            t = (uint32_t *)((char *)top + at);
+            b = (uint32_t *)((char *)bot + at);
+            x = (uint32_t *)((char *)ch + at);
+            *b = darken(*t, *b);
+            *t = C_MESSAGE;
+            *x = k >= 0 && k < len && (unsigned char)msgs[m][k] >= 0x20 &&
+                 (unsigned char)msgs[m][k] < 0x7f ? (unsigned char)msgs[m][k] : ' ';
+        }
+    }
     build(&l, cols);
     for (c = 0; c < l.cols; c++) {
         size_t at = ((size_t)(rows - 1) * cols + c) * stride;
@@ -180,6 +243,22 @@ void av_overlay_emit(int cols, int rows, int origin_col, int origin_row)
                                   (fg >> 16) & 255, (fg >> 8) & 255, fg & 255);
         }
         out[o++] = (char)l.ch[c];
+    }
+    {
+        char msgs[PEDIGREE_HUD_MESSAGES][80];
+        int n = take_messages(msgs), m;
+
+        for (m = 0; m < n && m < rows - 1; m++) {
+            int len = (int)strlen(msgs[m]), c0 = (cols - len) / 2;
+
+            if (c0 < 1)
+                c0 = 1;
+            o += (size_t)snprintf(out + o, sizeof out - o,
+                                  "\033[%d;%dH\033[48;2;12;14;12m\033[38;2;%u;%u;%um %s ",
+                                  origin_row + m, origin_col + c0 - 1,
+                                  (C_MESSAGE >> 16) & 255, (C_MESSAGE >> 8) & 255,
+                                  C_MESSAGE & 255, msgs[m]);
+        }
     }
     o += (size_t)snprintf(out + o, sizeof out - o, "\033[0m\033[?2026l");
     av_term_write_raw(out, o);
