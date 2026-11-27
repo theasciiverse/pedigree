@@ -123,6 +123,9 @@ class Level:
                     self.verts.append(p)
         self.lamps = [np.array(c, dtype=np.float64) + (0.5, 0.95, 0.5)
                       for c in self.order if self.cells[c].isupper() and self.cells[c] not in "LX"]
+        # Lava floors glow: a weak light at floor height in each.
+        self.glows = [np.array(c, dtype=np.float64) + (0.5, 0.1, 0.5)
+                      for c in self.order if self.cells[c] in "aA"]
         starts = [c for c in self.order if self.cells[c] == "@"]
         if len(starts) != 1:
             raise ValueError(f"level {self.name}: needs exactly one '@'")
@@ -218,6 +221,9 @@ class Level:
         for lp in self.lamps:
             d2 = float(((q - lp) ** 2).sum())
             l += 0.9 / (1.0 + d2 / 2.5)
+        for lp in self.glows:
+            d2 = float(((q - lp) ** 2).sum())
+            l += 0.2 / (1.0 + d2 / 1.5)
         return min(l, 1.0)
 
     def uv(self, side, p):
