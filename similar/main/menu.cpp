@@ -94,6 +94,9 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "d_zip.h"
 #include "partial_range.h"
 #include <memory>
+#if DXX_USE_TERM
+#include "term/pedigree_term.h"
+#endif
 #include <utility>
 
 // Menu IDs...
@@ -714,7 +717,11 @@ static void draw_copyright(grs_canvas &canvas, grs_font &game_font)
 	const auto bm_h = canvas.cv_bitmap.bm_h;
 	gr_string(canvas, game_font, 0x8000, bm_h - line_spacing, TXT_COPYRIGHT);
 	gr_set_fontcolor(canvas, BM_XRGB(25, 0, 0), TRANSPARENCY_COLOR);
+#if DXX_USE_TERM
+	gr_string(canvas, game_font, 0x8000, bm_h - (line_spacing * 2), "Pedigree " PEDIGREE_VERSION);	/* Pedigree */
+#else
 	gr_string(canvas, game_font, 0x8000, bm_h - (line_spacing * 2), DESCENT_VERSION);
+#endif
 }
 
 //returns flag, true means quit menu

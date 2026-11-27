@@ -1379,11 +1379,20 @@ static constexpr const char *SECONDARY_WEAPON_NAMES_VERY_SHORT(const secondary_w
 		case secondary_weapon_index::smart:		return TXT_SMART;
 		case secondary_weapon_index::mega:		return TXT_MEGA;
 #if DXX_BUILD_DESCENT == 2
+#if DXX_USE_TERM
+		/* Pedigree: our own short names (placeholders, see data/text). */
+		case secondary_weapon_index::flash:	return "Dazzle";
+		case secondary_weapon_index::guided:		return "Remote";
+		case secondary_weapon_index::smart_mine:	return "SwrmMine";
+		case secondary_weapon_index::mercury:	return "Dart";
+		case secondary_weapon_index::earthshaker:	return "Siege";
+#else
 		case secondary_weapon_index::flash:	return "Flash";
 		case secondary_weapon_index::guided:		return "Guided";
 		case secondary_weapon_index::smart_mine:	return "SmrtMine";
 		case secondary_weapon_index::mercury:	return "Mercury";
 		case secondary_weapon_index::earthshaker:	return "Shaker";
+#endif
 #endif
 	}
 }

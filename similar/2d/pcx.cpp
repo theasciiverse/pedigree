@@ -42,6 +42,9 @@ COPYRIGHT 1993-1998 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "partial_range.h"
 #include "console.h"
 
+#if DXX_USE_TERM
+#include <vector>
+#endif
 #if DXX_USE_SDLIMAGE
 #include "physfsrwops.h"
 #include <SDL_image.h>
@@ -163,11 +166,72 @@ static pcx_result pcx_read_blank(grs_main_bitmap &bmp, palette_array_t &palette)
 }
 
 #if !DXX_USE_SDLIMAGE
+#if DXX_USE_TERM
+/* Pedigree: the terminal build reads 8-bit RLE PCX itself, so it needs no
+ * SDL_image.  Header fields are little-endian at fixed offsets; the
+ * 256-colour palette is the last 768 bytes, after a 0x0c marker.
+ */
+static pcx_result pcx_support_not_compiled(const char *const filename, grs_main_bitmap &bmp, palette_array_t &palette)
+{
+	RAIIPHYSFS_File file{PHYSFS_openRead(filename)};
+	if (!file)
+	{
+		con_printf(CON_VERBOSE, "%s:%u: failed to open \"%s\"", __FILE__, __LINE__, filename);
+		return pcx_result::ERROR_OPENING;
+	}
+	const auto fsize{PHYSFS_fileLength(file)};
+	if (fsize < 128 + 769 || fsize > 0x400000)
+		return pcx_result::ERROR_OPENING;
+	std::vector<uint8_t> b(fsize);
+	if (!std::cmp_equal(PHYSFSX_readBytes(file, b.data(), fsize), fsize))
+		return pcx_result::ERROR_OPENING;
+	const auto le16 = [&b](std::size_t o) { return unsigned{b[o]} | unsigned{b[o + 1]} << 8; };
+	if (b[0] != 10 || b[2] != 1 || b[3] != 8 || b[65] != 1)
+		return pcx_result::ERROR_WRONG_VERSION;
+	const unsigned xsize{le16(8) - le16(4) + 1}, ysize{le16(10) - le16(6) + 1}, bpl{le16(66)};
+	if (xsize > 3840 || ysize > 2400 || bpl < xsize)
+		return pcx_result::ERROR_MEMORY;
+	const std::size_t pal_at = fsize - 768;
+	if (b[pal_at - 1] != 0x0c)
+		return pcx_result::ERROR_NO_PALETTE;
+	gr_init_bitmap_alloc(bmp, bm_mode::linear, 0, 0, xsize, ysize, xsize);
+	auto *const out{&bmp.get_bitmap_data()[0]};
+	std::size_t in{128};
+	for (unsigned y = 0; y < ysize; ++y)
+	{
+		for (unsigned x = 0; x < bpl;)
+		{
+			if (in >= pal_at)
+				return pcx_result::ERROR_OPENING;
+			unsigned run{1};
+			uint8_t v{b[in++]};
+			if ((v & 0xc0) == 0xc0)
+			{
+				run = v & 0x3f;
+				if (in >= pal_at)
+					return pcx_result::ERROR_OPENING;
+				v = b[in++];
+			}
+			for (; run && x < bpl; --run, ++x)
+				if (x < xsize)
+					out[y * xsize + x] = v;
+		}
+	}
+	for (unsigned i = 0; i < palette.size(); ++i)
+		palette[i] = rgb_t{
+			static_cast<uint8_t>(b[pal_at + i * 3] >> 2),
+			static_cast<uint8_t>(b[pal_at + i * 3 + 1] >> 2),
+			static_cast<uint8_t>(b[pal_at + i * 3 + 2] >> 2)
+		};
+	return pcx_result::SUCCESS;
+}
+#else
 static pcx_result pcx_support_not_compiled(const char *const filename, grs_main_bitmap &bmp, palette_array_t &palette)
 {
 	con_printf(CON_NORMAL, "%s:%u: PCX support disabled at compile time; cannot read file \"%s\"", __FILE__, __LINE__, filename);
 	return pcx_read_blank(bmp, palette);
 }
+#endif
 #endif
 
 }

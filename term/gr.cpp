@@ -343,6 +343,15 @@ void gr_flip()
 		*dst++ = c;
 	}
 	av_render_submit(rgb.data(), canvas_w, canvas_h, canvas_w * 3);
+	/* PEDIGREE_FRAME=path: keep the latest frame as a PPM, for tests. */
+	static const char *const frame_path = getenv("PEDIGREE_FRAME");
+	if (frame_path)
+		if (FILE *f = fopen(frame_path, "wb"))
+		{
+			fprintf(f, "P6\n%u %u\n255\n", unsigned{canvas_w}, unsigned{canvas_h});
+			fwrite(rgb.data(), 1, rgb.size(), f);
+			fclose(f);
+		}
 }
 
 int gr_check_fullscreen()

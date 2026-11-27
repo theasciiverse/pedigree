@@ -14,6 +14,9 @@
  */
 #pragma once
 
+/* Shown on the main menu and in the log. */
+#define PEDIGREE_VERSION "0.1.0-dev"
+
 namespace pedigree {
 
 /* Called first thing in main: takes our own options out of argv (the
