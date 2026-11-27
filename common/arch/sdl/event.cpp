@@ -27,6 +27,9 @@
 #include "joy.h"
 #include "args.h"
 #include "partial_range.h"
+#if DXX_USE_TERM
+#include "term/pedigree_term.h"
+#endif
 
 namespace dcx {
 
@@ -87,6 +90,10 @@ window_event_result event_poll()
 			break;
 		std::array<SDL_Event, 128> events;
 
+#if DXX_USE_TERM
+		/* Pedigree: terminal keys into SDL's queue first. */
+		pedigree::term_pump();
+#endif
 		SDL_PumpEvents();
 #if SDL_MAJOR_VERSION == 1
 		const auto peep = SDL_PeepEvents(events.data(), events.size(), SDL_GETEVENT, SDL_ALLEVENTS);
@@ -212,6 +219,10 @@ void event_flush()
 	std::array<SDL_Event, 128> events;
 	for (;;)
 	{
+#if DXX_USE_TERM
+		/* Pedigree: terminal keys into SDL's queue first. */
+		pedigree::term_pump();
+#endif
 		SDL_PumpEvents();
 #if SDL_MAJOR_VERSION == 1
 		const auto peep = SDL_PeepEvents(events.data(), events.size(), SDL_GETEVENT, SDL_ALLEVENTS);

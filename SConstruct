@@ -1475,6 +1475,8 @@ int main(int argc,char**argv)
 		_define_macro = self._define_macro
 		_define_macro(context, 'DXX_USE_OGL', int(user_settings.opengl))
 		_define_macro(context, 'DXX_USE_OGLES', int(user_settings.opengles))
+		# Pedigree: the terminal layer (term/).
+		_define_macro(context, 'DXX_USE_TERM', int(user_settings.term))
 		Result(f'''{self.msgprefix}: building with {
 			"OpenGL ES" if user_settings.opengles else
 			"OpenGL" if user_settings.opengl else
@@ -1774,7 +1776,9 @@ static void terminate_handler()
 	def check_libSDL2(self,context,_guess_flags={
 			'LIBS' : ['SDL2'] if sys.platform != 'darwin' else [],
 		}):
-		if not self.user_settings.opengl:
+		# Pedigree: the terminal build draws the software renderer's canvas
+		# itself and uses SDL2 only for sound and timing.
+		if not self.user_settings.opengl and not self.user_settings.term:
 			raise SCons.Errors.StopError('Rebirth does not support SDL2 without OpenGL.  Set opengl=1 or sdl2=0.')
 		self._check_libSDL(context, '2', _guess_flags)
 
@@ -3960,6 +3964,8 @@ class DXXCommon(LazyObjectConstructor):
 					('opengl', True, 'build with OpenGL support'),
 					('opengles', self.default_opengles, 'build with OpenGL ES support'),
 					('editor', False, 'include editor into build (!EXPERIMENTAL!)'),
+					# Pedigree: draw in the terminal (term/), no window.
+					('term', False, 'Pedigree: draw in the terminal instead of a window'),
 					('sdl2', self.default_sdl2, 'use libSDL2+SDL2_mixer (!EXPERIMENTAL!)'),
 					# Build with SDL_Image support for PCX file support
 					# Currently undocumented because the user experience
@@ -5331,6 +5337,14 @@ class DXXProgram(DXXCommon):
 		transform_target=_apply_target_name,
 	),
 	))
+	# Pedigree: the terminal layer.  term/*.c is the shared Asciiverse
+	# frontend (pictures, terminal, keys, pointer, pad), term/*.cpp the glue.
+	get_objects_similar_arch_term = DXXCommon.create_lazy_object_states_getter((LazyObjectState(sources=(
+'term/gr.cpp',
+),
+		transform_target=_apply_target_name,
+	),
+	))
 	get_objects_similar_arch_sdlmixer = DXXCommon.create_lazy_object_states_getter((LazyObjectState(sources=(
 'similar/arch/sdl/digi_mixer.cpp',
 ),
@@ -5648,6 +5662,28 @@ class DXXProgram(DXXCommon):
 			env.Append(LIBS = self.platform_settings.ogllibs)
 			static_objects_arch = static_archive_construction.get_objects_arch_ogl
 			objects_similar_arch = self.get_objects_similar_arch_ogl
+		elif user_settings.term:
+			# Pedigree: our terminal layer replaces the SDL window.
+			static_objects_arch = static_archive_construction.get_objects_arch_sdl
+			objects_similar_arch = self.get_objects_similar_arch_term
+			env.Append(LIBS = ['pthread'], CPPPATH = ['term'])
+			# The shared Asciiverse frontend is C; Rebirth's environment only
+			# knows C++, so it gets a plain C environment of its own.
+			cenv = Environment(ENV = os.environ.copy(), tools = ('gcc', 'ar'),
+				CFLAGS = ['-std=gnu99', '-O2', '-g', '-Wall', '-Wextra', '-pthread'],
+				CPPPATH = ['term'])
+			csources = ['term/av_evdev.c', 'term/av_half.c', 'term/av_keys.c',
+				'term/av_look.c', 'term/av_overlay.c', 'term/av_pictures.c',
+				'term/av_pointer.c', 'term/av_render.c', 'term/av_term.c']
+			# chafa and libcaca pictures when installed, as in Aftershock.
+			for lib, define, src in (('chafa', 'AV_HAVE_CHAFA', 'term/av_chafa.c'), ('caca', 'AV_HAVE_CACA', 'term/av_caca.c')):
+				if subprocess.call(['pkg-config', '--exists', lib]) == 0:
+					cenv.ParseConfig(f'pkg-config --cflags {lib}')
+					cenv.Append(CPPDEFINES = [define])
+					env.ParseConfig(f'pkg-config --libs {lib}')
+					csources.append(src)
+			for src in csources:
+				objects.append(cenv.Object(target = os.path.join(user_settings.builddir, src[:-2] + '.o'), source = src))
 		else:
 			static_objects_arch = static_archive_construction.get_objects_arch_sdl
 			objects_similar_arch = self.get_objects_similar_arch_sdl

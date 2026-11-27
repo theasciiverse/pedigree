@@ -107,6 +107,9 @@ char copyright[] = "DESCENT II  COPYRIGHT (C) 1994-1996 PARALLAX SOFTWARE CORPOR
 #include "net_udp.h"
 #endif
 #include "dsx-ns.h"
+#if DXX_USE_TERM
+#include "term/pedigree_term.h"
+#endif
 
 #if DXX_USE_SDLIMAGE
 #include <SDL_image.h>
@@ -788,6 +791,10 @@ int main(int argc, char *argv[])
 #ifdef WIN32
 	void d_set_exception_handler();
 	d_set_exception_handler();
+#endif
+#if DXX_USE_TERM
+	/* Pedigree: our terminal options out of argv before the engine sees it. */
+	argc = pedigree::term_take_args(argc, argv);
 #endif
 	return dsx::main(argc, argv);
 }
