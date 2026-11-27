@@ -128,7 +128,7 @@ The engine looks for `pedigree.hog` and the built-in campaign
   upper case adds a ceiling lamp), `@` the start facing up the page.
   Static light is computed per corner from the lamps. Markers: `*` a
   drone, `^` a wasp, `#` a brute, `$` a sentry turret (never moves; robots turn toward the start), `F` the Foreman (the boss), `~` a spark (kamikaze), `&` the reactor (120 shields, set in the level header), `+`
-  shield boost, `%` energy, `!` four missiles, `W` the Spray Gun, `?`
+  shield boost, `%` energy, `!` four missiles, `W` the Spray Gun, `J` the Ion Gun, `?`
   four Seeker missiles. `=` is a cube with an
   auto-closing sliding door on each open side, `L` the same locked until
   the reactor dies (listed as the reactor's links). `X` is past the
@@ -173,7 +173,7 @@ The engine looks for `pedigree.hog` and the built-in campaign
   slots fixed by the engine: 2 small explosion, 61 warp-in, ...);
   weapons in the engine's slots (0 the Pulse gun, 5 the drone's shot,
   8 the Impact missile, 9 the flare, 12 the Spray Gun (the engine fans
-  three bolts per shot), 15 the Seeker (homing); the rest copy the Pulse
+  three bolts per shot), 13 the Ion Gun, 15 the Seeker (homing); the rest copy the Pulse
   gun); the
   drone robot (model 1, AIB_NORMAL); every pick-up type shows the glow.
 

@@ -44,6 +44,7 @@ S_DRONE_SEE = 8
 S_PICKUP = 9
 S_DOOR = 12
 S_SPRAY = 13
+S_ION = 14
 SIREN = 32
 REFUEL = 62
 HOSTAGE_RESCUED = 91
@@ -95,6 +96,15 @@ def spray():
     """Three quick chirps on top of each other: the Spray Gun."""
     x = sum(_sweep(f, f * 0.3, 0.12, "square") for f in (1300, 1700, 2100)) / 3
     return 0.8 * x * _env(len(x), curve=2.5)
+
+
+def ion():
+    """A short electric crack: the Ion Gun."""
+    t = _t(0.1)
+    buzz = np.sign(np.sin(2 * np.pi * 95 * t)) * 0.4
+    zap = _sweep(2400, 600, 0.1, "saw") * 0.5
+    n = _noise(0.1, 14) * 0.3
+    return (buzz + zap + n) * _env(len(t), attack=0.001, curve=2.2)
 
 
 def drone_fire():
@@ -199,6 +209,7 @@ def build():
     effects = [
         ("pulse", pulse(), [LASER_FIRED]),
         ("spray", spray(), [S_SPRAY]),
+        ("ion", ion(), [S_ION]),
         ("dronefir", drone_fire(), [S_DRONE_FIRE]),
         ("missile", missile(), [S_MISSILE, DROP_WEAPON]),
         ("flare", flare(), [S_FLARE]),

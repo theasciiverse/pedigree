@@ -33,6 +33,7 @@ V_POD_MISSILE = 23
 V_POD_SPRAY = 24
 V_POD_SEEKER = 25
 V_MINER = 26
+V_POD_ION = 27
 V_BIG_PLAYER_EXPL = 58
 V_APPEAR = 61
 V_POWERUP_GONE = 62
@@ -42,6 +43,7 @@ W_PULSE = 0
 W_DRONE = 5
 W_IMPACT = 8
 W_SPRAY = 12
+W_ION = 13
 W_SEEKER = 15
 W_FLARE = 9
 W_REACTOR = 6
@@ -278,7 +280,8 @@ def build(pig, pal6, ham, model_points):
                                (V_POD_ENERGY, "pode", (1.0, 0.85, 0.2)),
                                (V_POD_MISSILE, "podm", (1.0, 0.45, 0.1)),
                                (V_POD_SPRAY, "podw", (0.7, 1.0, 0.3)),
-                               (V_POD_SEEKER, "podk", (1.0, 0.35, 0.9))):
+                               (V_POD_SEEKER, "podk", (1.0, 0.35, 0.9)),
+                               (V_POD_ION, "podi", (0.35, 0.75, 1.0))):
         v[slot] = vclip_record(frames(name, S.pod(16, 8, colour)), 1.0, light=0.4)
     v[V_MINER] = vclip_record(frames("minr", S.miner(64, 8)), 1.2, light=0.3)
     v[V_BIG_PLAYER_EXPL] = vclip_record(big, 1.6, light=1.5)
@@ -314,6 +317,11 @@ def build(pig, pal6, ham, model_points):
                  flash_vclip=V_PULSE_FLASH, flash_sound=SND.S_SPRAY, energy=0.6, fire_wait=0.25,
                  strength=3.0, speed=120.0, lifetime=2.0, light=0.5, flash_size=0.7)
     w[W_SPRAY] = weapon_record(spray)
+    # The Ion Gun: quick, hard-hitting bolts that drink energy.
+    ion = dict(bitmap=shot("bion", 12, (1, 1, 1), (0.3, 0.7, 1.0)), blob=0.7,
+               flash_vclip=V_PULSE_FLASH, flash_sound=SND.S_ION, energy=1.0, fire_wait=0.15,
+               strength=8.0, speed=160.0, lifetime=2.0, light=0.7, flash_size=0.7, impact=3.0)
+    w[W_ION] = weapon_record(ion)
     seeker = dict(impact, bitmap=shot("bseeker", 16, (1, 0.9, 1), (1.0, 0.3, 0.85)),
                   homing=1, strength=26.0, speed=70.0, lifetime=7.0, thrust=0.0)
     w[W_SEEKER] = weapon_record(seeker)
@@ -352,9 +360,10 @@ def build(pig, pal6, ham, model_points):
     p[2] = powerup_record(V_POD_SHIELD, sound=SND.S_PICKUP)       # shield boost
     p[10] = p[11] = powerup_record(V_POD_MISSILE, sound=SND.S_PICKUP)
     p[14] = powerup_record(V_POD_SPRAY, sound=SND.S_PICKUP)       # the Spray Gun
+    p[15] = powerup_record(V_POD_ION, sound=SND.S_PICKUP)         # the Ion Gun
     p[18] = p[19] = powerup_record(V_POD_SEEKER, sound=SND.S_PICKUP)
     ham.powerups = p
     ham.reactors = [reactor_record(2, REACTOR_GUNS)]
     ham.powerup_vclips = {"+": V_POD_SHIELD, "%": V_POD_ENERGY, "!": V_POD_MISSILE,
-                          "W": V_POD_SPRAY, "?": V_POD_SEEKER,
+                          "W": V_POD_SPRAY, "?": V_POD_SEEKER, "J": V_POD_ION,
                           "P": V_MINER}

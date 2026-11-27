@@ -91,7 +91,8 @@ door on its north side opens on the
 exit.
 
 One miner hides in a niche in the west
-loop. The other is up in the grotto.
+loop. The other is up in the grotto,
+beside a Spray Gun: three bolts a shot.
 $S4
 $Zbrief.pcx
 $D1 brief.pcx 0 0 20 22 272 166
@@ -148,9 +149,11 @@ $C6
 ORDERS
 $C2
 Two branches lead off the first tunnel.
-Left, past a sentry, there is a Spray
-Gun. Right, at the foot of the shaft,
-there are Seeker missiles. Take both.
+Left, past a sentry, there is an Ion
+Gun: fast and hard-hitting, but it
+drinks energy. Right, at the foot of the
+shaft, there are Seeker missiles. Take
+both.
 
 Up the shaft is a metal gallery with an
 energy station and a repair bay. Sit in
