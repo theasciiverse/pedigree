@@ -14,7 +14,8 @@ characters; every character that is not a space or '.' is an open cube,
 
 Upper case is the same with a lamp in the ceiling. '@' is the start: a
 metal cube, facing up the page. Markers sit in a cube made like its
-neighbours: '*' a drone, '^' a wasp, '#' a brute, '$' a sentry turret, 'F' the Foreman (the boss; a level with it needs no reactor), '&' the reactor, '+' a shield boost, '%' an
+neighbours: '*' a drone, '^' a wasp, '#' a brute, '$' a sentry turret, 'F' the Foreman (the boss; a level with it needs no reactor), '~' a
+spark (flies at you and blows up), '&' the reactor, '+' a shield boost, '%' an
 energy boost, '!' four Impact missiles, 'W' the Spray Gun, '?' four Seeker
 missiles, '0' to '4' scenery standing on
 the floor (barrels and a big tank blow up when shot; a generator, a
@@ -40,6 +41,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import struct
 
 import numpy as np
+
+from . import combat
 
 CELL = 20.0
 F1 = 65536
@@ -312,16 +315,20 @@ class Level:
         r = (u[1] * f[2] - u[2] * f[1], u[2] * f[0] - u[0] * f[2], u[0] * f[1] - u[1] * f[0])
         return vec(r) + vec(u) + vec(f)
 
-    # marker: (robot id, model, size, shields, mass, drag)
+    # marker: (robot id, model, size, shields, mass, drag); shields, mass
+    # and drag are replaced from the robot table (combat.ROBOTS) below.
     ROBOTS = {"*": (0, 1, 3.6, 16.0, 4.0, 0.5),
               "^": (1, 4, 2.8, 7.0, 1.5, 0.35),
               "#": (2, 5, 5.5, 60.0, 12.0, 0.8),
               "$": (3, 6, 5.0, 30.0, 100.0, 1.0),
-              "F": (4, 12, 9.5, 260.0, 40.0, 0.9)}
+              "F": (4, 12, 9.5, 260.0, 40.0, 0.9),
+              "~": (5, 13, 3.0, 5.0, 2.0, 0.1)}
     STILL = "$"                         # robots that never move (AIB_STILL)
 
     def robot(self, c):
         rid, model_num, size, shields, mass, drag = self.ROBOTS[self.cells[c]]
+        r = combat.ROBOTS[rid]
+        shields, mass, drag = r["strength"], r["mass"], r["drag"]
         pos = tuple((a + 0.5) * CELL for a in c)
         o = bytearray(struct.pack("<BBBBBBH", 2, rid, 1, 1, 1, 0, self.segnum[c]))
         o += vec(pos) + self.facing_start(c)

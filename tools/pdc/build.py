@@ -90,7 +90,7 @@ def build(out_dir, levels_dir=None):
     wl.add(pig, "mendpad", stations.repair(pal6), light=0.6)
     door_tex = [wl.add(pig, f"door{i:02d}", f) for i, f in enumerate(doors.frames(pal6))]
     ham.models = [model.player_ship(), model.drone(), model.reactor(), model.reactor_wreck(),
-                  model.wasp(), model.brute(), model.drone()] + [model.drone()] * 6
+                  model.wasp(), model.brute(), model.drone()] + [model.drone()] * 7
     for slot, m in objmodel.load_manifest(os.path.join(DATA, "models", "MODELS.txt")).items():
         ham.models[slot] = m
     ham.dead_models = {2: 3}

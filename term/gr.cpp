@@ -36,6 +36,7 @@
 #include "physfsx.h"
 #include "pedigree_term.h"
 #include "object.h"
+#include "d_levelstate.h"
 #include "kconfig.h"
 #include "timer.h"
 
@@ -667,6 +668,15 @@ void debug_tick()
 				int{dsx::Controls.state.key_slide_left}, dsx::Controls.forward_thrust_time, dsx::Controls.sideways_thrust_time,
 				dsx::Controls.mouse_axis[2], o->type == OBJ_PLAYER ? o->shields >> 16 : -1,
 				o->type == OBJ_PLAYER ? o->ctype.player_info.energy >> 16 : -1);
+		/* Robots: id, AI mode, current and goal state, position, speed. */
+		for (auto &r : LevelUniqueObjectState.Objects.vcptr)
+			if (r.type == OBJ_ROBOT)
+				std::fprintf(f, "  robot id=%u mode=%u cur=%u goal=%u pos=%d,%d,%d speed=%d\n",
+					static_cast<unsigned>(r.id), static_cast<unsigned>(r.ctype.ai_info.ail.mode),
+					static_cast<unsigned>(r.ctype.ai_info.CURRENT_STATE),
+					static_cast<unsigned>(r.ctype.ai_info.GOAL_STATE),
+					r.pos.x >> 16, r.pos.y >> 16, r.pos.z >> 16,
+					vm_vec_mag_quick(r.mtype.phys_info.velocity) >> 16);
 		std::fclose(f);
 	}
 }

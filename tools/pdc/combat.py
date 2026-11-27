@@ -103,8 +103,8 @@ def robot_record(r):
     out += struct.pack("<hhhh", r["exp1"], r["exp1_sound"], r["exp2"], r["exp2_sound"])
     cid, ccount, cprob = r.get("contains", (0, 0, 0))     # power-up it may drop
     out += struct.pack("<BBBBBbBb", r["weapon"], r.get("weapon2", NONE8), len(r["guns"]),
-                       cid, ccount, cprob, 7 if ccount else 0, 0)
-    out += struct.pack("<hbb", r["score"], 0, 0)
+                       cid, ccount, cprob, 7 if ccount else 0, r.get("kamikaze", 0))
+    out += struct.pack("<hbb", r["score"], r.get("badass", 0), 0)
     out += struct.pack("<iiii", fx(r["light"]), fx(r["strength"]), fx(r["mass"]), fx(r["drag"]))
     for key in ("fov", "firing_wait", "firing_wait", "turn_time", "max_speed", "circle"):
         out += struct.pack("<5i", *(fx(v) for v in r[key]))
@@ -152,7 +152,7 @@ REACTOR_GUNS = [((5.2 * x, 1.0, 5.2 * z), (x, 0.0, z))
 DRONE = dict(
     model=1, guns="nose", exp1=V_SMALL_EXPL, exp2=V_BIG_EXPL,
     exp1_sound=SND.S_EXPL_SMALL, exp2_sound=SND.S_EXPL_BIG, see_sound=SND.S_DRONE_SEE,
-    weapon=W_DRONE, score=150, light=0.4, strength=16.0, mass=4.0, drag=0.5,
+    weapon=W_DRONE, score=150, light=0.4, strength=16.0, mass=4.0, drag=0.12,
     fov=[0.3] * NDL,                         # cosine: sees about 72 degrees off its nose
     firing_wait=[2.4, 1.8, 1.4, 1.1, 0.8],
     turn_time=[1.2, 1.0, 0.8, 0.6, 0.5],
@@ -165,7 +165,7 @@ DRONE = dict(
 
 WASP = dict(DRONE,
     model=4, guns="nose", weapon=W_WASP, score=120, light=0.3,
-    strength=7.0, mass=1.5, drag=0.35,
+    strength=7.0, mass=1.5, drag=0.08,
     fov=[0.0] * NDL,                         # sees 90 degrees off its nose
     firing_wait=[1.2, 0.9, 0.7, 0.55, 0.45],
     turn_time=[0.6, 0.5, 0.4, 0.35, 0.3],
@@ -176,7 +176,7 @@ WASP = dict(DRONE,
 
 BRUTE = dict(DRONE,
     model=5, guns="pair", weapon=W_BRUTE, score=400,
-    light=0.6, strength=60.0, mass=12.0, drag=0.8,
+    light=0.6, strength=60.0, mass=12.0, drag=0.2,
     fov=[0.5] * NDL,
     firing_wait=[3.0, 2.5, 2.0, 1.7, 1.4],
     turn_time=[2.4, 2.0, 1.7, 1.4, 1.2],
@@ -205,7 +205,7 @@ SENTRY = dict(DRONE,
 # and ours have none.)
 FOREMAN = dict(DRONE,
     model=12, guns="boss", weapon=W_FOREMAN, score=5000,
-    light=1.0, strength=260.0, mass=40.0, drag=0.9,
+    light=1.0, strength=260.0, mass=40.0, drag=0.25,
     fov=[-0.3] * NDL,                        # sees nearly all round
     firing_wait=[2.4, 2.0, 1.7, 1.4, 1.2],
     turn_time=[1.6, 1.4, 1.2, 1.0, 0.9],
@@ -215,7 +215,24 @@ FOREMAN = dict(DRONE,
     boss=1, death_roll=6, deathroll_sound=SND.S_EXPL_BIG, energy_blobs=0,
 )
 
-ROBOTS = [DRONE, WASP, BRUTE, SENTRY, FOREMAN]
+# The Spark: a blasting charge on thrusters. It flies straight at the
+# ship (the engine's kamikaze flag, twice its top speed when attacking)
+# and blows up on contact; badass is the blast's damage at its centre,
+# fading out to four times that distance. It spits a weak sting now and
+# then: our robots have no animations, and the engine's AI only starts
+# one chasing through its firing (a melee or gunless robot never moves).
+SPARK = dict(DRONE,
+    model=13, guns="nose", score=100, light=0.6, strength=5.0, mass=2.0, drag=0.1,
+    weapon=W_WASP, fov=[0.0] * NDL, firing_wait=[3.0, 2.6, 2.2, 1.9, 1.6],
+    turn_time=[0.9, 0.8, 0.7, 0.6, 0.5],
+    max_speed=[16, 20, 24, 28, 32],
+    circle=[0] * NDL, rapidfire=[0] * NDL, evade=[0, 0, 1, 1, 2], aim=255,
+    kamikaze=1, badass=12,
+)
+
+ROBOTS = [DRONE, WASP, BRUTE, SENTRY, FOREMAN, SPARK]
+# Drag sets a robot's top speed with the AI's push (speed is about push
+# over drag; max_speed only caps it). Above about 0.3 they crawl.
 
 
 def gun_points(style, pts):
@@ -225,6 +242,8 @@ def gun_points(style, pts):
     mid_y = (lo[1] + hi[1]) / 2
     if style == "pair":
         return [(-0.6 * hi[0], mid_y, 0.8 * hi[2]), (0.6 * hi[0], mid_y, 0.8 * hi[2])]
+    if style == "none":
+        return []
     if style == "boss":
         return [(0.0, hi[1] * 0.6, 0.9 * hi[2]),
                 (-0.7 * hi[0], mid_y, 0.95 * hi[2]), (0.7 * hi[0], mid_y, 0.95 * hi[2])]
@@ -240,8 +259,8 @@ def build(pig, pal6, ham, model_points):
 
     small = frames("exps", S.explosion(48, 8, seed=3))
     big = frames("expb", S.explosion(64, 10, seed=7))
-    hit = frames("hitp", S.explosion(24, 5, seed=5, hot=(1, 1, 1), mid=(0.6, 0.8, 1.0),
-                                     smoke=(0.3, 0.35, 0.5)))
+    hit = frames("hitp", S.shrink(S.explosion(32, 5, seed=5, hot=(1, 1, 1), mid=(0.6, 0.8, 1.0),
+                                              smoke=(0.3, 0.35, 0.5)), 0.3))
     spark = frames("sprk", S.explosion(16, 4, seed=9, hot=(1, 1, 0.8), mid=(1, 0.8, 0.3)))
     pflash = frames("flp", S.flash(16, 3, (0.3, 1.0, 0.6)))
     dflash = frames("fld", S.flash(16, 3, (1.0, 0.3, 0.2)))

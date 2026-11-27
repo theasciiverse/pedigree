@@ -127,7 +127,7 @@ The engine looks for `pedigree.hog` and the built-in campaign
   v k i a`: rocks, metal room, moss, vein rock, works, lava floor),
   upper case adds a ceiling lamp), `@` the start facing up the page.
   Static light is computed per corner from the lamps. Markers: `*` a
-  drone, `^` a wasp, `#` a brute, `$` a sentry turret (never moves; robots turn toward the start), `F` the Foreman (the boss), `&` the reactor (120 shields, set in the level header), `+`
+  drone, `^` a wasp, `#` a brute, `$` a sentry turret (never moves; robots turn toward the start), `F` the Foreman (the boss), `~` a spark (kamikaze), `&` the reactor (120 shields, set in the level header), `+`
   shield boost, `%` energy, `!` four missiles, `W` the Spray Gun, `?`
   four Seeker missiles. `=` is a cube with an
   auto-closing sliding door on each open side, `L` the same locked until
@@ -214,6 +214,16 @@ engine removes a reactor from a level that has a boss. D2 boss types
 robot's shields come from its robot table entry, not from the level.
 A robot's second weapon (weapon2) made ours fire almost every frame
 (the engine's pacing expects firing animations), so robots use one.
+The spark (model 13, the drone's hull in yellow and black) is the
+engine's kamikaze: it flies straight at the ship and blows up on contact
+(`badass` 12 is its blast). It must have a gun and fire now and then:
+the AI only starts a robot chasing through its firing, and a melee or
+gunless robot of ours never moved. Robot drag sets top speed (about
+the AI's push over drag); above about 0.3 robots crawl, which ours did
+until 2026-11-27. Robots with guns keep their distance and circle
+(the engine's AI), so they come at you slowly. level.py takes shields,
+mass and drag from combat.ROBOTS. The debug log lists each robot's AI
+mode, states, position and speed.
 
 First flight 2026-11-27: `level01.txt` ("First Light", 54 cubes, a metal
 start room, rock tunnels, a shaft up to a cavern) loads, renders and

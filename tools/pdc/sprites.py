@@ -138,3 +138,20 @@ def miner(n, frames):
         paint(((x - hx) ** 2 + (y - hy) ** 2) < 0.045 ** 2, skin)
         out.append(a)
     return out
+
+
+def shrink(frames, keep):
+    """Draw each frame smaller in the middle of a clear picture of the
+    same size: the engine sizes some animations itself (the hit flash on
+    the player's own ship is five units across, right at the camera)."""
+    out = []
+    for a in frames:
+        n = a.shape[0]
+        m = max(2, int(round(n * keep)))
+        idx = (np.arange(m) * n / m).astype(int)
+        small = a[idx][:, idx]
+        b = np.zeros_like(a)
+        o = (n - m) // 2
+        b[o:o + m, o:o + m] = small
+        out.append(b)
+    return out
