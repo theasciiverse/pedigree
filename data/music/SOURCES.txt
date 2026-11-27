@@ -1,0 +1,11 @@
+# Music: Juhani Junkala's "5 Action Chiptunes" (Retro Game Music Pack),
+# CC0 1.0 (see INFO.txt, his note), from
+# opengameart.org/content/5-chiptunes-action, zip sha256
+# ea189990c0fb9a700187ccc740eda72400341a082305a163867467d96346460d.
+# Encoded once from his WAVs with: ffmpeg -i IN.wav -af volume=0.5 -c:a libvorbis -q:a 3 OUT.ogg
+# (half volume, so the effects stay on top)
+title.ogg   Title Screen    title, briefing
+level1.ogg  Level 1         levels 1, 4, 7, ...
+level2.ogg  Level 2         levels 2, 5, 8, ...
+level3.ogg  Level 3         levels 3, 6, 9, ...
+ending.ogg  Ending          end of a level, end of the game, credits

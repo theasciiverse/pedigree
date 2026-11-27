@@ -23,6 +23,22 @@ def mission(levels):
     return (head + "".join(f"{n}\n" for n in levels) + "num_secrets = 0\n").encode("ascii")
 
 
+def music():
+    """The OGG files and the song list in the engine's order: title,
+    briefing, credits, end of level, end of game, then the level songs
+    (the engine cycles through those)."""
+    d = os.path.join(DATA, "music")
+    names = ["title.ogg", "level1.ogg", "level2.ogg", "level3.ogg", "ending.ogg"]
+    out = []
+    for n in names:
+        with open(os.path.join(d, n), "rb") as f:
+            out.append((n, f.read()))
+    order = ["title.ogg", "title.ogg", "ending.ogg", "ending.ogg", "ending.ogg",
+             "level1.ogg", "level2.ogg", "level3.ogg"]
+    out.append(("descent.sng", "".join(f"{n}\n" for n in order).encode("ascii")))
+    return out
+
+
 def fonts(pal6, glyphs):
     white = font.gradient((0.95, 0.97, 1.0), (0.6, 0.68, 0.8))
     amber = font.gradient((1.0, 0.9, 0.45), (0.9, 0.5, 0.1))
@@ -94,6 +110,7 @@ def build(out_dir):
         s11.add(name, sounds.to_u8(x, rate=sounds.RATE // 2))
     files += [("descent2.s22", s22.build()), ("descent2.s11", s11.build())]
     files.append(("pedigree.mn2", mission(level_files)))
+    files += music()
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "pedigree.hog")
     blob = hog.build_hog(files)
