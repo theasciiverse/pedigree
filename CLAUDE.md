@@ -3,8 +3,9 @@
 A six-degrees-of-freedom mine shooter drawn in the terminal: the engine of
 a 1995 classic (DXX-Rebirth's Descent 2 engine) filled only with content of
 our own, the way Freedoom and Aftershock are. No original game data is
-needed, shipped or searched for. Notes only so far (name settled with David
-2026-11-27).
+needed, shipped or searched for (name settled with David 2026-11-27).
+Playable since 2026-11-27: five levels, a boss, briefings and an ending;
+not yet played through by a person.
 
 The name plays on the other meaning of "descent": ancestry, a line of
 descent. The store page may wink at that; it never names the original.
