@@ -17,7 +17,9 @@ the floor (barrels and a big tank blow up when shot; a generator, a
 relay machine and a boulder do not). '=' is a metal cube with a
 sliding door on each open side (doors close again by themselves); 'L'
 is the same with locked doors that open when the reactor is destroyed.
-'X' is beyond the exit: flying from any other cube into an 'X' cube,
+'E' is an energy station (amber walls; sitting in it tops up energy)
+and 'H' a repair bay (cyan walls; it mends shields); both are metal
+cubes lit by a lamp. 'X' is beyond the exit: flying from any other cube into an 'X' cube,
 through its glowing field, ends the level. Up the page is +z, right is +x, a layer
 higher is +y. Neighbouring open cubes join; every closed side gets a wall.
 
@@ -120,7 +122,7 @@ class Level:
 
     def theme(self, c):
         ch = self.cells[c]
-        if ch in "@X=L":
+        if ch in "@X=LEH":
             return THEMES["m"]
         if ch.lower() in THEMES:
             return THEMES[ch.lower()]
@@ -144,6 +146,8 @@ class Level:
         return out
 
     DOORS = "=L"
+    # marker: (segment special, wall): 1 fuel (energy) centre, 2 repair centre
+    STATIONS = {"E": (1, "fuelpad"), "H": (2, "mendpad")}
 
     def door_sides(self):
         """(door cell, side, other cell) for each door; one per pair."""
@@ -248,6 +252,8 @@ class Level:
                     base = tex("exitfld")
                 elif kind == "door":
                     base, over = tex("plate"), tex("door00")
+                elif self.cells[c] in self.STATIONS and s not in (1, 3):
+                    base = tex(self.STATIONS[self.cells[c]][1])
                 else:
                     base = tex(floor if s == 3 else ceil if s == 1 else wall)
                     if s == 1 and self.cells[c].isupper() and self.cells[c] != "L":
@@ -262,7 +268,8 @@ class Level:
                     out += struct.pack("<hhH", fx(u) >> 5, fx(v) >> 5, fx(l) >> 1)
         for c in self.order:
             light = self.light_at(np.array(c) + 0.5)
-            out += struct.pack("<BBBBi", 0, 0xFF, 0xFF, 0, fx(light))
+            special = self.STATIONS.get(self.cells[c], (0,))[0]
+            out += struct.pack("<BBBBi", special, 0xFF, 0xFF, 0, fx(light))
         return bytes(out)
 
     def player(self):

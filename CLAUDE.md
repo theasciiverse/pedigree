@@ -127,6 +127,10 @@ The engine looks for `pedigree.hog` and the built-in campaign
   auto-closing sliding door on each open side, `L` the same locked until
   the reactor dies (listed as the reactor's links). `X` is past the
   exit: the side into it is a glowing illusion wall with an exit trigger.
+  `E` is an energy station and `H` a repair bay (segment specials 1 and
+  2; the engine gives 25 a second up to 100 while you sit in the cube),
+  metal cubes with glowing walls drawn by `stations.py`. Build test
+  levels from another folder with `--levels DIR`.
 - `objmodel.py`: free OBJ models (with MTL colours) into polygon models:
   turned and scaled, reduced to a face budget by vertex clustering,
   flat neighbours merged, then a BSP tree written as OP_SORTNORM nodes
@@ -201,7 +205,8 @@ ourselves.
 Testing: `PEDIGREE_FRAME=path.ppm` makes the game keep its latest frame
 as a PPM. `PEDIGREE_DEBUG=path` appends every key event the terminal
 layer gives the engine and, four times a second, the ship's position,
-orientation, segment, thrust and control state (term/gr.cpp). When
+orientation, segment, thrust and control state, shields (`sh=`) and
+energy (`en=`) (term/gr.cpp). When
 driving it through `script`, the input pipe closing at the end arrives as
 Ctrl-D (fire plus slide right); a key sent in the same instant as the
 Enter that starts the game can be lost. Drive it through `script` with keys piped in, e.g.

@@ -623,7 +623,7 @@ void debug_tick()
 	{
 		const auto o = dsx::ConsoleObject;
 		if (o)
-			std::fprintf(f, "t=%lld f=%d,%d,%d r=%d,%d,%d u=%d,%d,%d pos=%d,%d,%d seg=%u ctl=%u mov=%u vel=%d,%d,%d thrust=%d,%d,%d ft=%d acc=%d rev=%d sl=%d fwd=%d side=%d mz=%d\n",
+			std::fprintf(f, "t=%lld f=%d,%d,%d r=%d,%d,%d u=%d,%d,%d pos=%d,%d,%d seg=%u ctl=%u mov=%u vel=%d,%d,%d thrust=%d,%d,%d ft=%d acc=%d rev=%d sl=%d fwd=%d side=%d mz=%d sh=%d en=%d\n",
 				static_cast<long long>((now * 100) >> 16),
 				o->orient.fvec.x, o->orient.fvec.y, o->orient.fvec.z, o->orient.rvec.x, o->orient.rvec.y, o->orient.rvec.z,
 				o->orient.uvec.x, o->orient.uvec.y, o->orient.uvec.z, o->pos.x >> 16, o->pos.y >> 16, o->pos.z >> 16,
@@ -633,7 +633,8 @@ void debug_tick()
 				o->mtype.phys_info.thrust.x, o->mtype.phys_info.thrust.y, o->mtype.phys_info.thrust.z,
 				static_cast<int>(FrameTime), int{dsx::Controls.state.accelerate}, int{dsx::Controls.state.reverse},
 				int{dsx::Controls.state.key_slide_left}, dsx::Controls.forward_thrust_time, dsx::Controls.sideways_thrust_time,
-				dsx::Controls.mouse_axis[2]);
+				dsx::Controls.mouse_axis[2], o->type == OBJ_PLAYER ? o->shields >> 16 : -1,
+				o->type == OBJ_PLAYER ? o->ctype.player_info.energy >> 16 : -1);
 		std::fclose(f);
 	}
 }

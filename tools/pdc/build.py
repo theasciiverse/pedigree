@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 
-from . import art, combat, doors, font, gauges, hog, level, model, objmodel, palette as P, pcx, sounds, tables, text, walls
+from . import art, combat, doors, stations, font, gauges, hog, level, model, objmodel, palette as P, pcx, sounds, tables, text, walls
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
@@ -67,7 +67,8 @@ def pictures(pal6, glyphs):
     return out
 
 
-def build(out_dir):
+def build(out_dir, levels_dir=None):
+    levels_dir = levels_dir or os.path.join(DATA, "levels")
     pal6 = P.default_palette()
     glyphs = font.load_glyphs(os.path.join(DATA, "fonts", "pedigree5x7.txt"))
     pal = P.build_256(pal6)
@@ -79,6 +80,8 @@ def build(out_dir):
     ham = tables.Ham()
     wl = walls.Walls(os.path.join(DATA, "walls"), pal6, pig)
     ham.textures = wl.textures
+    wl.add(pig, "fuelpad", stations.energy(pal6), light=0.6)
+    wl.add(pig, "mendpad", stations.repair(pal6), light=0.6)
     door_tex = [wl.add(pig, f"door{i:02d}", f) for i, f in enumerate(doors.frames(pal6))]
     ham.models = [model.player_ship(), model.drone(), model.reactor(), model.reactor_wreck(),
                   model.wasp(), model.brute(), model.drone()] + [model.drone()] * 5
@@ -105,10 +108,10 @@ def build(out_dir):
     files.append(("descent2.ham", ham.build()))
     files.append(("groupa.pig", pig.build()))
     level_files = []
-    for lname in sorted(os.listdir(os.path.join(DATA, "levels"))):
+    for lname in sorted(os.listdir(levels_dir)):
         if lname.endswith(".txt"):
             level_files.append(lname[:-4] + ".rl2")
-            with open(os.path.join(DATA, "levels", lname)) as f:
+            with open(os.path.join(levels_dir, lname)) as f:
                 lv = level.Level(f.read(), wl, ham.powerup_vclips, scenery)
             files.append((lname[:-4] + ".rl2", lv.build()))
     s22, s11 = tables.Sounds(), tables.Sounds()
@@ -130,8 +133,9 @@ def build(out_dir):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "data"))
+    ap.add_argument("--levels", help="build these levels instead of data/levels (for tests)")
     a = ap.parse_args(argv)
-    build(a.out)
+    build(a.out, a.levels)
 
 
 if __name__ == "__main__":

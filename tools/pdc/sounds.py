@@ -44,6 +44,7 @@ S_DRONE_SEE = 8
 S_PICKUP = 9
 S_DOOR = 12
 SIREN = 32
+REFUEL = 62
 
 
 def _t(sec):
@@ -169,6 +170,15 @@ def siren():
     return x * np.clip(t / 0.02, 0, 1) * np.clip((1 - t) / 0.02, 0, 1)
 
 
+def refuel():
+    """A short rising hum, played four times a second while a station gives."""
+    t = _t(0.22)
+    f = 220 + 160 * t / 0.22
+    ph = np.cumsum(f) / RATE
+    x = 0.4 * np.sin(2 * np.pi * ph) + 0.2 * np.sin(4 * np.pi * ph) + 0.1 * np.sin(6 * np.pi * ph)
+    return x * np.clip(t / 0.02, 0, 1) * np.clip((0.22 - t) / 0.05, 0, 1)
+
+
 def to_u8(x, rate=RATE):
     x = np.asarray(x, dtype=np.float64)
     if rate != RATE:
@@ -199,6 +209,7 @@ def build():
         ("pickup", pickup(), [S_PICKUP]),
         ("door", door(), [S_DOOR]),
         ("siren", siren(), [SIREN]),
+        ("refuel", refuel(), [REFUEL]),
     ]
     table = [NONE] * MAX_SOUNDS
     samples = []
