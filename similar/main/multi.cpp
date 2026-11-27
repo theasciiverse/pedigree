@@ -23,6 +23,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
  *
  */
 
+#include "pedigree_text.h"
 #include "dxxsconf.h"
 #include <bitset>
 #include <cstddef>
@@ -6550,27 +6551,27 @@ void show_netgame_info(const netgame_info &netgame)
 #endif
 			array_snprintf(lines[spawn_count], "Use * Furthest Spawn Sites\t  %i", netgame.SecludedSpawns+1);
 			array_snprintf(lines[spawn_invulnerable_time], "Invulnerable Time\t  %1.1f sec", static_cast<float>(netgame.InvulAppear) / 2);
-			array_snprintf(lines[allow_laser_upgrade], "Laser Upgrade\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOLASER) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_quad_laser], "Quad Lasers\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOQUAD) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_vulcan_cannon], "Vulcan Cannon\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOVULCAN) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_spreadfire_cannon], "Spreadfire Cannon\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOSPREAD) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_plasma_cannon], "Plasma Cannon\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOPLASMA) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_fusion_cannon], "Fusion Cannon\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOFUSION) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_homing_missiles], "Homing Missiles\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOHOMING) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_proximity_bombs], "Proximity Bombs\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOPROXIM) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_smart_missiles], "Smart Missiles\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOSMART) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_mega_missiles], "Mega Missiles\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOMEGA) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_laser_upgrade], DXX_OURS("Pulse Upgrade\t  %s", "Laser Upgrade\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOLASER) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_quad_laser], DXX_OURS("Quad Pulse\t  %s", "Quad Lasers\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOQUAD) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_vulcan_cannon], DXX_OURS("Rotary Gun\t  %s", "Vulcan Cannon\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOVULCAN) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_spreadfire_cannon], DXX_OURS("Spray Gun\t  %s", "Spreadfire Cannon\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOSPREAD) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_plasma_cannon], DXX_OURS("Ion Gun\t  %s", "Plasma Cannon\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOPLASMA) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_fusion_cannon], DXX_OURS("Charge Gun\t  %s", "Fusion Cannon\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOFUSION) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_homing_missiles], DXX_OURS("Seeker Missiles\t  %s", "Homing Missiles\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOHOMING) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_proximity_bombs], DXX_OURS("Trip Mines\t  %s", "Proximity Bombs\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOPROXIM) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_smart_missiles], DXX_OURS("Cluster Missiles\t  %s", "Smart Missiles\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOSMART) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_mega_missiles], DXX_OURS("Heavy Missiles\t  %s", "Mega Missiles\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOMEGA) != netflag_flag::None ? TXT_YES : TXT_NO);
 #if DXX_BUILD_DESCENT == 2
-			array_snprintf(lines[allow_super_laser_upgrade], "Super Lasers\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOSUPERLASER) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_gauss_cannon], "Gauss Cannon\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOGAUSS) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_helix_cannon], "Helix Cannon\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOHELIX) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_phoenix_cannon], "Phoenix Cannon\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOPHOENIX) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_omega_cannon], "Omega Cannon\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOOMEGA) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_flash_missiles], "Flash Missiles\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOFLASH) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_guided_missiles], "Guided Missiles\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOGUIDED) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_smart_mines], "Smart Mines\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOSMARTMINE) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_mercury_missiles], "Mercury Missiles\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOMERCURY) != netflag_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[allow_earthshaker_missiles], "Earthshaker Missiles\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOSHAKER) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_super_laser_upgrade], DXX_OURS("Heavy Pulse\t  %s", "Super Lasers\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOSUPERLASER) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_gauss_cannon], DXX_OURS("Rail Gun\t  %s", "Gauss Cannon\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOGAUSS) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_helix_cannon], DXX_OURS("Spiral Gun\t  %s", "Helix Cannon\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOHELIX) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_phoenix_cannon], DXX_OURS("Bounce Gun\t  %s", "Phoenix Cannon\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOPHOENIX) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_omega_cannon], DXX_OURS("Arc Gun\t  %s", "Omega Cannon\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOOMEGA) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_flash_missiles], DXX_OURS("Dazzle Missiles\t  %s", "Flash Missiles\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOFLASH) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_guided_missiles], DXX_OURS("Remote Missiles\t  %s", "Guided Missiles\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOGUIDED) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_smart_mines], DXX_OURS("Swarm Mines\t  %s", "Smart Mines\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOSMARTMINE) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_mercury_missiles], DXX_OURS("Dart Missiles\t  %s", "Mercury Missiles\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOMERCURY) != netflag_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[allow_earthshaker_missiles], DXX_OURS("Siege Missiles\t  %s", "Earthshaker Missiles\t  %s"), (netgame.AllowedItems & netflag_flag::NETFLAG_DOSHAKER) != netflag_flag::None ? TXT_YES : TXT_NO);
 #endif
 			array_snprintf(lines[allow_cloaking], "Cloaking\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOCLOAK) != netflag_flag::None ? TXT_YES : TXT_NO);
 			array_snprintf(lines[allow_invulnerability], "Invulnerability\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOINVUL) != netflag_flag::None ? TXT_YES : TXT_NO);
@@ -6580,17 +6581,17 @@ void show_netgame_info(const netgame_info &netgame)
 			array_snprintf(lines[allow_energy_converter], "Energy Converter\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOCONVERTER) != netflag_flag::None ? TXT_YES : TXT_NO);
 			array_snprintf(lines[allow_headlight], "Headlight\t  %s", (netgame.AllowedItems & netflag_flag::NETFLAG_DOHEADLIGHT) != netflag_flag::None ? TXT_YES : TXT_NO);
 #endif
-			array_snprintf(lines[grant_laser_level], "Laser Level\t  %u", static_cast<unsigned>(map_granted_flags_to_laser_level(netgame.SpawnGrantedItems)) + 1);
-			array_snprintf(lines[grant_quad_laser], "Quad Lasers\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_QUAD>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[grant_vulcan_cannon], "Vulcan Cannon\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_VULCAN>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[grant_spreadfire_cannon], "Spreadfire Cannon\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_SPREAD>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[grant_plasma_cannon], "Plasma Cannon\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_PLASMA>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[grant_fusion_cannon], "Fusion Cannon\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_FUSION>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[grant_laser_level], DXX_OURS("Pulse Level\t  %u", "Laser Level\t  %u"), static_cast<unsigned>(map_granted_flags_to_laser_level(netgame.SpawnGrantedItems)) + 1);
+			array_snprintf(lines[grant_quad_laser], DXX_OURS("Quad Pulse\t  %s", "Quad Lasers\t  %s"), menu_bit_wrapper<netgrant_flag::NETGRANT_QUAD>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[grant_vulcan_cannon], DXX_OURS("Rotary Gun\t  %s", "Vulcan Cannon\t  %s"), menu_bit_wrapper<netgrant_flag::NETGRANT_VULCAN>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[grant_spreadfire_cannon], DXX_OURS("Spray Gun\t  %s", "Spreadfire Cannon\t  %s"), menu_bit_wrapper<netgrant_flag::NETGRANT_SPREAD>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[grant_plasma_cannon], DXX_OURS("Ion Gun\t  %s", "Plasma Cannon\t  %s"), menu_bit_wrapper<netgrant_flag::NETGRANT_PLASMA>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[grant_fusion_cannon], DXX_OURS("Charge Gun\t  %s", "Fusion Cannon\t  %s"), menu_bit_wrapper<netgrant_flag::NETGRANT_FUSION>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
 #if DXX_BUILD_DESCENT == 2
-			array_snprintf(lines[grant_gauss_cannon], "Gauss Cannon\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_GAUSS>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[grant_helix_cannon], "Helix Cannon\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_HELIX>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[grant_phoenix_cannon], "Phoenix Cannon\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_PHOENIX>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
-			array_snprintf(lines[grant_omega_cannon], "Omega Cannon\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_OMEGA>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[grant_gauss_cannon], DXX_OURS("Rail Gun\t  %s", "Gauss Cannon\t  %s"), menu_bit_wrapper<netgrant_flag::NETGRANT_GAUSS>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[grant_helix_cannon], DXX_OURS("Spiral Gun\t  %s", "Helix Cannon\t  %s"), menu_bit_wrapper<netgrant_flag::NETGRANT_HELIX>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[grant_phoenix_cannon], DXX_OURS("Bounce Gun\t  %s", "Phoenix Cannon\t  %s"), menu_bit_wrapper<netgrant_flag::NETGRANT_PHOENIX>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
+			array_snprintf(lines[grant_omega_cannon], DXX_OURS("Arc Gun\t  %s", "Omega Cannon\t  %s"), menu_bit_wrapper<netgrant_flag::NETGRANT_OMEGA>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
 			array_snprintf(lines[grant_afterburner], "Afterburner\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_AFTERBURNER>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
 			array_snprintf(lines[grant_ammo_rack], "Ammo Rack\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_AMMORACK>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);
 			array_snprintf(lines[grant_energy_converter], "Energy Converter\t  %s", menu_bit_wrapper<netgrant_flag::NETGRANT_CONVERTER>(netgame.SpawnGrantedItems.mask) != netgrant_flag::None ? TXT_YES : TXT_NO);

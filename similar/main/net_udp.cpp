@@ -72,6 +72,7 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <sys/socket.h>
+#include "pedigree_text.h"
 #endif
 
 #if DXX_BUILD_DESCENT == 1
@@ -3896,7 +3897,7 @@ static void net_udp_set_power (void)
 #endif
 
 #define DXX_GRANT_POWERUP_MENU(VERB)	\
-	DXX_MENUITEM(VERB, NUMBER, "Laser level", opt_laser_level, menu_number_bias_wrapper<1>(laser_level), static_cast<unsigned>(laser_level::_1) + 1, static_cast<unsigned>(DXX_MAXIMUM_LASER_LEVEL) + 1)	\
+	DXX_MENUITEM(VERB, NUMBER, DXX_OURS("Pulse level", "Laser level"), opt_laser_level, menu_number_bias_wrapper<1>(laser_level), static_cast<unsigned>(laser_level::_1) + 1, static_cast<unsigned>(DXX_MAXIMUM_LASER_LEVEL) + 1)	\
 	DXX_MENUITEM(VERB, CHECK, NETFLAG_LABEL_QUAD, opt_quad_lasers, menu_bit_wrapper<netgrant_flag::NETGRANT_QUAD>(flags))	\
 	DXX_MENUITEM(VERB, CHECK, NETFLAG_LABEL_VULCAN, opt_vulcan, menu_bit_wrapper<netgrant_flag::NETGRANT_VULCAN>(flags))	\
 	DXX_MENUITEM(VERB, CHECK, NETFLAG_LABEL_SPREAD, opt_spreadfire, menu_bit_wrapper<netgrant_flag::NETGRANT_SPREAD>(flags))	\

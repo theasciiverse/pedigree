@@ -1,0 +1,12 @@
+/*
+ * Pedigree: player-visible names of our own in the terminal build, the
+ * original ones elsewhere.  DXX_OURS("Impact", "Concussion").
+ */
+#pragma once
+#include "dxxsconf.h"
+
+#if DXX_USE_TERM
+#define DXX_OURS(OURS, THEIRS)	OURS
+#else
+#define DXX_OURS(OURS, THEIRS)	THEIRS
+#endif

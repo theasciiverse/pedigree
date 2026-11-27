@@ -10,9 +10,13 @@ characters; every character that is not a space or '.' is an open cube,
     m metal room (panel walls, tread floor, plate ceiling)
 
 Upper case is the same with a lamp in the ceiling. '@' is the start: a
-metal cube, facing up the page. '*' is a drone robot in a cube made like
-its neighbours. 'X' is beyond the exit: flying from any other cube into
-an 'X' cube, through its glowing field, ends the level. Up the page is +z, right is +x, a layer
+metal cube, facing up the page. Markers sit in a cube made like its
+neighbours: '*' a drone, '&' the reactor, '+' a shield boost, '%' an
+energy boost, '!' four Impact missiles. '=' is a metal cube with a
+sliding door on each open side (doors close again by themselves); 'L'
+is the same with locked doors that open when the reactor is destroyed.
+'X' is beyond the exit: flying from any other cube into an 'X' cube,
+through its glowing field, ends the level. Up the page is +z, right is +x, a layer
 higher is +y. Neighbouring open cubes join; every closed side gets a wall.
 
     name = First Light
@@ -32,6 +36,7 @@ import numpy as np
 CELL = 20.0
 F1 = 65536
 LEVEL_VERSION = 8
+REACTOR_STRENGTH = 120
 GAME_VERSION = 31
 
 THEMES = {
@@ -89,7 +94,8 @@ def parse(text):
 
 
 class Level:
-    def __init__(self, text, walls):
+    def __init__(self, text, walls, powerup_vclips=None):
+        self.powerup_vclips = powerup_vclips or {}
         self.name, self.cells = parse(text)
         self.walls = walls
         self.order = sorted(self.cells, key=lambda c: (c[1], -c[2], c[0]))
@@ -102,7 +108,7 @@ class Level:
                     self.vertnum[p] = len(self.verts)
                     self.verts.append(p)
         self.lamps = [np.array(c, dtype=np.float64) + (0.5, 0.95, 0.5)
-                      for c in self.order if self.cells[c].isupper()]
+                      for c in self.order if self.cells[c].isupper() and self.cells[c] not in "LX"]
         starts = [c for c in self.order if self.cells[c] == "@"]
         if len(starts) != 1:
             raise ValueError(f"level {self.name}: needs exactly one '@'")
@@ -110,7 +116,7 @@ class Level:
 
     def theme(self, c):
         ch = self.cells[c]
-        if ch in "@X":
+        if ch in "@X=L":
             return THEMES["m"]
         if ch.lower() in THEMES:
             return THEMES[ch.lower()]
@@ -133,22 +139,56 @@ class Level:
                     out.append((c, s, n))
         return out
 
+    DOORS = "=L"
+
+    def door_sides(self):
+        """(door cell, side, other cell) for each door; one per pair."""
+        out, seen = [], set()
+        for c in self.order:
+            if self.cells[c] not in self.DOORS:
+                continue
+            for s, d in enumerate(SIDE_DIR):
+                n = tuple(a + b for a, b in zip(c, d))
+                if n not in self.cells or self.cells[n] == "X":
+                    continue
+                key = frozenset((c, n))
+                if key not in seen:
+                    seen.add(key)
+                    out.append((c, s, n))
+        return out
+
     def walls_list(self):
-        """Wall records in order: for each exit side, the front (with the
-        trigger) then the back. Returns (records, {(cell, side): wallnum})."""
-        recs, at = [], {}
+        """Wall records: for each exit side the front (with the trigger)
+        and the back, then each door's two sides. Returns (records,
+        {(cell, side): (wallnum, kind)}, reactor door links)."""
+        recs, at, links = [], {}, []
         opposite = [2, 3, 0, 1, 5, 4]
         for i, (c, s, n) in enumerate(self.exit_sides()):
             front, back = len(recs), len(recs) + 1
-            at[(c, s)] = front
-            at[(n, opposite[s])] = back
+            at[(c, s)] = (front, "exit")
+            at[(n, opposite[s])] = (back, "exit")
             recs.append(self.wall(c, s, back, trigger=i))
             recs.append(self.wall(n, opposite[s], front, trigger=0xFF))
-        return recs, at
+        for c, s, n in self.door_sides():
+            locked = self.cells[c] == "L" or self.cells[n] == "L"
+            front, back = len(recs), len(recs) + 1
+            at[(c, s)] = (front, "door")
+            at[(n, opposite[s])] = (back, "door")
+            recs.append(self.wall(c, s, back, 0xFF, kind=2, locked=locked))
+            recs.append(self.wall(n, opposite[s], front, 0xFF, kind=2, locked=locked))
+            if locked:
+                links.append((self.segnum[c], s))
+        return recs, at, links
 
-    def wall(self, c, side, linked, trigger):
+    def wall(self, c, side, linked, trigger, kind=3, locked=False):
+        """kind 3 is an illusion (the exit field), 2 a door (clip 0)."""
+        if kind == 2:
+            flags = 8 if locked else 16        # door_locked or door_auto
+            clip = 0
+        else:
+            flags, clip = 0, -1
         return (struct.pack("<iB3xiHxx", self.segnum[c], side, 0, linked)
-                + struct.pack("<BBBBbB", 3, 0, 0, trigger, -1, 1)   # illusion, no key
+                + struct.pack("<BBBBbB", kind, flags, 0, trigger, clip, 1)
                 + struct.pack("<BB", 0xFF, 0))
 
     @staticmethod
@@ -177,7 +217,7 @@ class Level:
         for p in self.verts:
             out += vec(tuple(c * CELL for c in p))
         tex = self.walls.number
-        _recs, wall_at = self.walls_list()
+        _recs, wall_at, _links = self.walls_list()
         for c in self.order:
             children, mask = [], 0
             for s, d in enumerate(SIDE_DIR):
@@ -193,16 +233,21 @@ class Level:
             out += struct.pack("<B", wmask)
             for s in range(6):
                 if (c, s) in wall_at:
-                    out += struct.pack("<B", wall_at[(c, s)])
+                    out += struct.pack("<B", wall_at[(c, s)][0])
             wall, floor, ceil, lamp = self.theme(c)
             for s in range(6):
                 if mask & (1 << s) and (c, s) not in wall_at:
                     continue
-                if (c, s) in wall_at:
+                kind = wall_at.get((c, s), (None, None))[1]
+                over = None
+                if kind == "exit":
                     base = tex("exitfld")
+                elif kind == "door":
+                    base, over = tex("plate"), tex("door00")
                 else:
                     base = tex(floor if s == 3 else ceil if s == 1 else wall)
-                over = tex(lamp) if (s == 1 and self.cells[c].isupper()) else None
+                    if s == 1 and self.cells[c].isupper() and self.cells[c] != "L":
+                        over = tex(lamp)
                 out += struct.pack("<H", base | (0x8000 if over is not None else 0))
                 if over is not None:
                     out += struct.pack("<H", over)
@@ -246,10 +291,35 @@ class Level:
         o += struct.pack("<ii", 0, -1)
         return bytes(o)
 
+    def reactor(self, c):
+        pos = tuple((a + 0.5) * CELL for a in c)
+        o = bytearray(struct.pack("<BBBBBBH", 9, 0, 16, 0, 1, 0, self.segnum[c]))
+        o += vec(pos) + vec((1, 0, 0)) + vec((0, 1, 0)) + vec((0, 0, 1))
+        o += struct.pack("<ii", fx(6.0), fx(REACTOR_STRENGTH)) + vec(pos)
+        o += struct.pack("<BBB", 0, 0, 0)
+        o += struct.pack("<i", 2) + bytes(60)                    # model 2, the reactor
+        o += struct.pack("<ii", 0, -1)
+        return bytes(o)
+
+    POWERUPS = {"+": 2, "%": 1, "!": 11}    # shield boost, energy, four missiles
+
+    def powerup(self, c, kind, vclip):
+        pos = tuple((a + 0.5) * CELL for a in c)
+        o = bytearray(struct.pack("<BBBBBBH", 7, kind, 13, 0, 5, 0, self.segnum[c]))
+        o += vec(pos) + vec((1, 0, 0)) + vec((0, 1, 0)) + vec((0, 0, 1))
+        o += struct.pack("<ii", fx(3.0), 0) + vec(pos)
+        o += struct.pack("<BBB", 0, 0, 0)
+        o += struct.pack("<i", 1)                                # count
+        o += struct.pack("<iiB", vclip, 0, 0)
+        return bytes(o)
+
     def game(self, base):
         """Game data, with file offsets counted from `base`."""
         objects = [self.player()] + [self.robot(c) for c in self.order if self.cells[c] == "*"]
-        wall_recs, _at = self.walls_list()
+        objects += [self.reactor(c) for c in self.order if self.cells[c] == "&"]
+        objects += [self.powerup(c, self.POWERUPS[self.cells[c]], self.powerup_vclips[self.cells[c]])
+                    for c in self.order if self.cells[c] in self.POWERUPS]
+        wall_recs, _at, links = self.walls_list()
         triggers = [self.exit_trigger() for _ in self.exit_sides()]
         head = bytearray(struct.pack("<hhi", 0x6705, GAME_VERSION, 0))
         head += self.name.encode("ascii")[:14].ljust(15, b"\0")
@@ -276,7 +346,10 @@ class Level:
         pos["triggers"] = len(head) + len(body)
         body += b"".join(triggers)
         pos["control"] = len(head) + len(body)
-        body += struct.pack("<h", 0) + bytes(40)        # no reactor links
+        links = links[:10]
+        segs = [sg for sg, _ in links] + [0] * (10 - len(links))
+        sides = [sd for _, sd in links] + [0] * (10 - len(links))
+        body += struct.pack("<H10H10H", len(links), *segs, *sides)    # opened by the reactor
         pos["matcen"] = pos["dl_indices"] = pos["delta_light"] = len(head) + len(body)
         # Patch the offsets (file-absolute).
         at = offsets_at
@@ -292,7 +365,7 @@ class Level:
         top += struct.pack("<iii", LEVEL_VERSION, 0, 0)
         top += struct.pack("<ihb", 0, 0, 0)             # unused since version 8
         top += (palette_name + "\n").encode("ascii")
-        top += struct.pack("<ii", 30, -1)               # reactor: blast time, strength
+        top += struct.pack("<ii", 30, REACTOR_STRENGTH)  # reactor: blast time, strength
         top += struct.pack("<i", 0)                     # no flickering lights
         top += struct.pack("<i", 0)                     # secret return segment
         for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):     # its orientation (r, f, u)

@@ -62,6 +62,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "d_levelstate.h"
 #include "partial_range.h"
 #include "vclip.h"
+#include "pedigree_text.h"
 
 namespace dcx {
 uint8_t N_powerup_types;
@@ -156,7 +157,7 @@ void powerup_basic_str(int redadd, int greenadd, int blueadd, int score, const s
 //	Give the megawow powerup!
 void do_megawow_powerup(object &plrobj, const int quantity)
 {
-	powerup_basic_str(30, 0, 30, 1, "MEGA-WOWIE-ZOWIE!");
+	powerup_basic_str(30, 0, 30, 1, DXX_OURS("EVERYTHING AT ONCE!", "MEGA-WOWIE-ZOWIE!"));
 	auto &player_info = plrobj.ctype.player_info;
 #if DXX_BUILD_DESCENT == 1
 	player_info.primary_weapon_flags = (HAS_LASER_FLAG | HAS_VULCAN_FLAG | HAS_SPREADFIRE_FLAG | HAS_PLASMA_FLAG | HAS_FUSION_FLAG);
@@ -644,7 +645,7 @@ int do_powerup(const vmobjptridx_t obj)
 			if (player_info.laser_level >= MAX_SUPER_LASER_LEVEL)
 			{
 				player_info.laser_level = MAX_SUPER_LASER_LEVEL;
-				HUD_init_message_literal(HM_DEFAULT|HM_REDUNDANT|HM_MAYDUPL, "SUPER LASER MAXED OUT!");
+				HUD_init_message_literal(HM_DEFAULT|HM_REDUNDANT|HM_MAYDUPL, DXX_OURS("HEAVY PULSE MAXED OUT!", "SUPER LASER MAXED OUT!"));
 			} else {
 				const auto old_level = player_info.laser_level;
 
@@ -653,7 +654,7 @@ int do_powerup(const vmobjptridx_t obj)
 				++ player_info.laser_level;
 				if (Newdemo_state == ND_STATE_RECORDING)
 					newdemo_record_laser_level(old_level, player_info.laser_level);
-				powerup_basic(10, 0, 10, LASER_SCORE, "Super Boost to Laser level %u", static_cast<unsigned>(player_info.laser_level) + 1);
+				powerup_basic(10, 0, 10, LASER_SCORE, DXX_OURS("Heavy boost to Pulse level %u", "Super Boost to Laser level %u"), static_cast<unsigned>(player_info.laser_level) + 1);
 				if (player_info.Primary_weapon != primary_weapon_index::laser)
 					check_to_use_primary_super_laser(player_info);
 				used=1;

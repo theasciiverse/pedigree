@@ -23,6 +23,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
  *
  */
 
+#include "pedigree_text.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -396,7 +397,8 @@ static void render_countdown_gauge(grs_canvas &canvas)
 		if (!is_D2_OEM && !is_MAC_SHARE && !is_SHAREWARE)    // no countdown on registered only
 		{
 			//	On last level, we don't want a countdown.
-			if (PLAYING_BUILTIN_MISSION && Current_level_num == Current_mission->last_level)
+			/* Pedigree: our last level counts down like the others. */
+			if (!DXX_USE_TERM && PLAYING_BUILTIN_MISSION && Current_level_num == Current_mission->last_level)
 			{
 				if (!(Game_mode & GM_MULTI))
 					return;
@@ -476,10 +478,10 @@ constexpr weapon_box_user DemoWBUType[]={weapon_box_user::weapon, weapon_box_use
 constexpr char DemoRearCheck[]={0,0,0,1,0,0,0};
 constexpr char DemoExtraMessage[][10] = {
 	"PLAYER",
-	"GUIDED",
+	DXX_OURS("REMOTE", "GUIDED"),
 	"MISSILE",
 	"REAR",
-	"GUIDE-BOT",
+	DXX_OURS("SCOUT", "GUIDE-BOT"),
 	"MARKER",
 	"SHIP"
 };
@@ -489,19 +491,19 @@ static const char *get_missile_name(const unsigned laser_type)
 	switch(laser_type)
 	{
 		case weapon_id_type::CONCUSSION_ID:
-			return "CONCUSSION";
+			return DXX_OURS("IMPACT", "CONCUSSION");
 		case weapon_id_type::HOMING_ID:
-			return "HOMING";
+			return DXX_OURS("SEEKER", "HOMING");
 		case weapon_id_type::SMART_ID:
-			return "SMART";
+			return DXX_OURS("CLUSTER", "SMART");
 		case weapon_id_type::MEGA_ID:
-			return "MEGA";
+			return DXX_OURS("HEAVY", "MEGA");
 		case weapon_id_type::FLASH_ID:
-			return "FLASH";
+			return DXX_OURS("DAZZLE", "FLASH");
 		case weapon_id_type::MERCURY_ID:
-			return "MERCURY";
+			return DXX_OURS("DART", "MERCURY");
 		case weapon_id_type::EARTHSHAKER_ID:
-			return "SHAKER";
+			return DXX_OURS("SIEGE", "SHAKER");
 		default:
 			return "MISSILE";	// Bad!
 	}
@@ -661,7 +663,7 @@ static void show_extra_views(grs_canvas &canvas)
 		{
 			RenderingType=1+(1<<4);
 			auto &player_info = get_local_plrobj().ctype.player_info;
-			do_cockpit_window_view(canvas, gauge_inset_window_view::secondary, *gimobj, 0, weapon_box_user::guided, "GUIDED", &player_info);
+			do_cockpit_window_view(canvas, gauge_inset_window_view::secondary, *gimobj, 0, weapon_box_user::guided, DXX_OURS("REMOTE", "GUIDED"), &player_info);
 		}
 			
 		did_missile_view=1;
@@ -824,7 +826,7 @@ void game_render_frame_mono(const d_robot_info_array &Robot_info, const control_
 		auto &game_font = *GAME_FONT;
 		gr_set_fontcolor(canvas, BM_XRGB(27, 0, 0), TRANSPARENCY_COLOR);
 
-		gr_string(canvas, game_font, 0x8000, FSPACY(1), "Guided Missile View");
+		gr_string(canvas, game_font, 0x8000, FSPACY(1), DXX_OURS("Remote Missile View", "Guided Missile View"));
 
 		auto &player_info = get_local_plrobj().ctype.player_info;
 		show_reticle(canvas, player_info, reticle_type::cross_v1, 0);

@@ -121,9 +121,15 @@ The engine looks for `pedigree.hog` and the built-in campaign
   (version 8 mine, game data version 31): stacked layers of characters,
   one 20-unit cube per character, its letter the wall set (`g b u r o m`,
   upper case adds a ceiling lamp), `@` the start facing up the page.
-  Static light is computed per corner from the lamps. `*` is a drone,
-  `X` is past the exit: the side into it is a glowing illusion wall with
-  an exit trigger. No doors, reactor or pick-ups in levels yet.
+  Static light is computed per corner from the lamps. Markers: `*` a
+  drone, `&` the reactor (120 shields, set in the level header), `+`
+  shield boost, `%` energy, `!` four missiles. `=` is a cube with an
+  auto-closing sliding door on each open side, `L` the same locked until
+  the reactor dies (listed as the reactor's links). `X` is past the
+  exit: the side into it is a glowing illusion wall with an exit trigger.
+- `doors.py`: door frames drawn by code (two steel halves with a hazard
+  edge parting sideways; the gap is colour 254, which cuts through the
+  wall behind), one wall animation, used over the `plate` wall.
 - `sounds.py`: every sound synthesised in code (gun, drone shot,
   missile, flare, two explosions, spark, clank, hits, HUD beeps, the
   drone's chirp), 22050 Hz into `descent2.s22` and halved into `.s11`,
@@ -151,6 +157,12 @@ Without key releases a tap counts as held about half a second, so
 reloads shorter than that fire twice per tap (missiles reload in 0.6 s).
 The score table starts with our own pilots, and our digit 1 is as wide
 as the others (glyph 132, the original's wide 1, is our slider end).
+Reactor and escape: destroying the reactor opens the `L` doors and starts
+the countdown, also on our last level (cntrlcen.cpp and gamerend.cpp
+skip it on the original's last level). Names the engine hard-codes
+(weapon key labels, missile camera labels, the helper robot, automap
+system names, pick-up and multiplayer texts) go through
+`DXX_OURS(ours, theirs)` from common/include/pedigree_text.h.
 
 Parallax's own compiler (`bmread.cpp`, editor builds only) reads
 BITMAPS.TBL and writes a PIG but no longer a HAM, so we write both

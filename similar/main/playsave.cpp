@@ -61,6 +61,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "d_range.h"
 #include "d_zip.h"
 #include "partial_range.h"
+#include "pedigree_text.h"
 
 #define GameNameStr "game_name"
 #define GameModeStr "gamemode"
@@ -317,7 +318,7 @@ void new_player_config()
 	PlayerCfg.MissileViewEnabled = MissileViewMode::EnabledSelfOnly;
 	PlayerCfg.HeadlightActiveDefault = true;
 	PlayerCfg.GuidedInBigWindow = false;
-	PlayerCfg.GuidebotName = "GUIDE-BOT";
+	PlayerCfg.GuidebotName = DXX_OURS("SCOUT", "GUIDE-BOT");
 	PlayerCfg.GuidebotNameReal = PlayerCfg.GuidebotName;
 	PlayerCfg.EscortHotKeys = true;
 #endif
@@ -1289,7 +1290,7 @@ int read_player_file()
 	{
 	}
 	else
-		PlayerCfg.GuidebotName = "GUIDE-BOT";
+		PlayerCfg.GuidebotName = DXX_OURS("SCOUT", "GUIDE-BOT");
 	PlayerCfg.GuidebotNameReal = PlayerCfg.GuidebotName;
 	{
 		if (player_file_version >= 24) 

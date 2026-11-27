@@ -41,6 +41,9 @@ S_EXPL_SMALL = 5
 S_EXPL_BIG = 6
 S_SPARK = 7
 S_DRONE_SEE = 8
+S_PICKUP = 9
+S_DOOR = 12
+SIREN = 32
 
 
 def _t(sec):
@@ -144,6 +147,28 @@ def chirp():
     return 0.7 * z * (0.6 + 0.4 * _sweep(30, 30, len(z) / RATE, "square"))
 
 
+def door():
+    n = _noise(0.6, 21)
+    hiss = (n - _lowpass(n, 0.2)) * 0.5 * _env(len(n), attack=0.05, curve=1.0)
+    hum = 0.35 * _sweep(70, 95, 0.6, "saw") * _env(len(n), attack=0.02, curve=0.8)
+    clunk = np.zeros(len(n))
+    c = thud(0.12, 22)
+    clunk[-len(c):] = c * 0.8
+    return hiss + hum + clunk
+
+
+def pickup():
+    return beep([523, 659, 784, 1046], 0.035, "sine", 0.7)
+
+
+def siren():
+    t = _t(1.0)
+    f = 500 + 350 * (0.5 - 0.5 * np.cos(2 * np.pi * t))
+    ph = np.cumsum(f) / RATE
+    x = 0.55 * np.sign(np.sin(2 * np.pi * ph)) + 0.3 * np.sin(4 * np.pi * ph)
+    return x * np.clip(t / 0.02, 0, 1) * np.clip((1 - t) / 0.02, 0, 1)
+
+
 def to_u8(x, rate=RATE):
     x = np.asarray(x, dtype=np.float64)
     if rate != RATE:
@@ -171,6 +196,9 @@ def build():
         ("bad", beep([196, 147], 0.08, "square", 0.4), [BAD_SELECTION]),
         ("homing", beep([1760], 0.05, "square", 0.45), [HOMING_WARNING]),
         ("dronesee", chirp(), [S_DRONE_SEE, ROBOT_SEE_DEFAULT]),
+        ("pickup", pickup(), [S_PICKUP]),
+        ("door", door(), [S_DOOR]),
+        ("siren", siren(), [SIREN]),
     ]
     table = [NONE] * MAX_SOUNDS
     samples = []

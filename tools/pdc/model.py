@@ -80,22 +80,36 @@ class Model:
 
 
 def hull_faces(points):
-    """Faces of the convex hull of a few points (brute force), as index
-    triples; coplanar faces stay as separate triangles."""
+    """Faces of the convex hull of a few points (brute force). Points
+    sharing a face plane become one polygon, in order around the face."""
     p = np.asarray(points, dtype=np.float64)
     n = len(p)
-    faces = []
+    planes = {}
     for i in range(n):
         for j in range(i + 1, n):
             for k in range(j + 1, n):
                 nrm = np.cross(p[j] - p[i], p[k] - p[i])
-                if np.linalg.norm(nrm) < 1e-9:
+                ln = np.linalg.norm(nrm)
+                if ln < 1e-9:
                     continue
+                nrm = nrm / ln
                 d = (p - p[i]) @ nrm
-                if (d <= 1e-9).all():
-                    faces.append((i, k, j))
-                elif (d >= -1e-9).all():
-                    faces.append((i, j, k))
+                if (d >= -1e-6).all():
+                    nrm = -nrm          # make it point outward
+                elif not (d <= 1e-6).all():
+                    continue
+                key = tuple(np.round(np.append(nrm, nrm @ p[i]), 4))
+                planes.setdefault(key, set()).update((i, j, k))
+    faces = []
+    for key, idx in planes.items():
+        nrm = np.array(key[:3])
+        idx = list(idx)
+        c = p[idx].mean(axis=0)
+        u = p[idx[0]] - c
+        u /= np.linalg.norm(u)
+        v = np.cross(nrm, u)
+        ang = [np.arctan2((p[i] - c) @ v, (p[i] - c) @ u) for i in idx]
+        faces.append(tuple(i for _, i in sorted(zip(ang, idx))))
     return faces
 
 
@@ -154,4 +168,39 @@ def drone():
         else:
             colour = (0.55, 0.15, 0.12)
         faces.append((f, colour))
+    return Model(pts, faces)
+
+
+def _ring(n, r, y, phase=0.0):
+    import math
+    return [(r * math.cos(2 * math.pi * (i + phase) / n), y, r * math.sin(2 * math.pi * (i + phase) / n))
+            for i in range(n)]
+
+
+def reactor():
+    """The reactor: an eight-sided core, wide at the waist, with a hot band."""
+    pts = _ring(8, 3.0, -4.5) + _ring(8, 5.2, -0.8, 0.5) + _ring(8, 5.2, 1.2, 0.5) + _ring(8, 2.6, 4.5)
+    p = np.asarray(pts)
+    faces = []
+    for f in hull_faces(pts):
+        q = p[list(f)]
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        n /= np.linalg.norm(n)
+        ys = q[:, 1]
+        if abs(n[1]) < 0.3 and ys.min() > -1 and ys.max() < 1.5:
+            colour = (1.0, 0.55, 0.1)       # the glowing band
+        elif n[1] > 0.6:
+            colour = (0.45, 0.5, 0.55)
+        elif n[1] < -0.6:
+            colour = (0.2, 0.22, 0.25)
+        else:
+            colour = (0.32, 0.36, 0.42)
+        faces.append((f, colour))
+    return Model(pts, faces)
+
+
+def reactor_wreck():
+    """What is left: a low, dark, broken stump."""
+    pts = _ring(7, 3.4, -4.5) + _ring(7, 4.0, -2.0, 0.3) + [(0.8, -0.6, 0.5), (-1.0, -1.0, -0.6)]
+    faces = [(f, (0.18, 0.15, 0.14)) for f in hull_faces(pts)]
     return Model(pts, faces)

@@ -23,6 +23,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
  *
  */
 
+#include "pedigree_text.h"
 #include <ranges>
 #include "dxxsconf.h"
 #include <stdio.h>		// for printf()
@@ -235,7 +236,7 @@ escort_menu_items::escort_menu_items(const escort_goal_t next_goal, const char *
 {
 	std::array<char, 12> goal_str;
 	const auto goal_txt{get_goal_text(next_goal, goal_str)};
-	snprintf(msg.data(), msg.size(), "Select Guide-Bot Command:\n\n\n"
+	snprintf(msg.data(), msg.size(), DXX_OURS("Select Scout Command:", "Select Guide-Bot Command:") "\n\n\n"
 						"0.  Next Goal: %s" CC_LSPACING_S "3\n\n"
 						"\x84.  Find Energy Powerup" CC_LSPACING_S "3\n\n"
 						"2.  Find Energy Center" CC_LSPACING_S "3\n\n"
@@ -708,7 +709,7 @@ void set_escort_special_goal(d_unique_buddy_state &BuddyState, const int raw_spe
 			auto &Robot_info = LevelSharedRobotInfoState.Robot_info;
 			const auto &&o = find_escort(vmobjptridx, Robot_info);
 			if (o == object_none)
-				HUD_init_message_literal(HM_DEFAULT, "No Guide-Bot in mine.");
+				HUD_init_message_literal(HM_DEFAULT, DXX_OURS("No Scout in mine.", "No Guide-Bot in mine."));
 			else
 				HUD_init_message(HM_DEFAULT, "%s has not been released.", static_cast<const char *>(PlayerCfg.GuidebotName));
 			return;
@@ -2043,7 +2044,7 @@ unsigned check_warn_local_player_can_control_guidebot(fvcobjptr &vcobjptr, const
 {
 	if (!Netgame.AllowGuidebot || !(Game_mode & GM_MULTI_COOP))
 	{
-		HUD_init_message_literal(HM_DEFAULT, "Guide-Bot is not enabled!");
+		HUD_init_message_literal(HM_DEFAULT, DXX_OURS("Scout is not enabled!", "Guide-Bot is not enabled!"));
 		return 0;
 	}
 	auto &plr = get_player_controlling_guidebot(BuddyState, Players);
@@ -2052,7 +2053,7 @@ unsigned check_warn_local_player_can_control_guidebot(fvcobjptr &vcobjptr, const
 	auto &plrobj = *vcobjptr(plr.objnum);
 	if (ConsoleObject != &plrobj)
 	{
-		HUD_init_message(HM_DEFAULT, "Guide-Bot is controlled by %s!", plr.callsign.operator const char *());
+		HUD_init_message(HM_DEFAULT, DXX_OURS("Scout is controlled by %s!", "Guide-Bot is controlled by %s!"), plr.callsign.operator const char *());
 		return 0;
 	}
 	return 1;
@@ -2078,7 +2079,7 @@ void do_escort_menu(const escort_menu_style style)
 	const auto &&buddy = find_escort(vmobjptridx, Robot_info);
 	if (buddy == object_none)
 	{
-		HUD_init_message_literal(HM_DEFAULT, "No Guide-Bot present in mine!");
+		HUD_init_message_literal(HM_DEFAULT, DXX_OURS("No Scout present in mine!", "No Guide-Bot present in mine!"));
 		return;
 	}
 	//	Needed here or we might not know buddy can talk when he can.
@@ -2157,7 +2158,7 @@ void do_escort_menu(const escort_menu_style style)
 		newmenu_item::nm_item_menu{suppress_text},
 	}};
 
-	const int choice = newmenu_do2(menu_title{nullptr}, menu_subtitle{"Guide-Bot Command"}, m, unused_newmenu_subfunction, unused_newmenu_userdata);
+	const int choice = newmenu_do2(menu_title{nullptr}, menu_subtitle{DXX_OURS("Scout Command", "Guide-Bot Command")}, m, unused_newmenu_subfunction, unused_newmenu_userdata);
 
 	if (choice < 0)
 		return;

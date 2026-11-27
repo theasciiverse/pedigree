@@ -102,6 +102,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #define DXX_NOT_IN_TERM(X)	X
 #endif
 #include <utility>
+#include "pedigree_text.h"
 
 // Menu IDs...
 
@@ -2023,7 +2024,7 @@ enum {
 	DXX_MENUITEM(VERB, RADIO, "Disabled", opt_missileview_none, PlayerCfg.MissileViewEnabled == MissileViewMode::None, optgrp_missileview)	\
 	DXX_MENUITEM(VERB, RADIO, "Only own missiles", opt_missileview_selfonly, PlayerCfg.MissileViewEnabled == MissileViewMode::EnabledSelfOnly, optgrp_missileview)	\
 	DXX_MENUITEM(VERB, RADIO, "Friendly missiles, preferring self", opt_missileview_selfandallies, PlayerCfg.MissileViewEnabled == MissileViewMode::EnabledSelfAndAllies, optgrp_missileview)	\
-	DXX_MENUITEM(VERB, CHECK, "Show guided missile in main display", opt_guidedbigview,PlayerCfg.GuidedInBigWindow )	\
+	DXX_MENUITEM(VERB, CHECK, DXX_OURS("Show remote missile in main display", "Show guided missile in main display"), opt_guidedbigview,PlayerCfg.GuidedInBigWindow )	\
 
 #endif
 #define DSX_HUD_MENU_OPTIONS(VERB)	\

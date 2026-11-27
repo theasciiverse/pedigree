@@ -81,6 +81,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "d_range.h"
 #include "d_zip.h"
 #include <memory>
+#include "pedigree_text.h"
 
 #define EF_USED     1   // This edge is used
 #define EF_DEFINING 2   // A structure defining edge that should always draw.
@@ -722,12 +723,12 @@ static void draw_player(const g3_instance_context &viewer_context, const g3_draw
 #if DXX_BUILD_DESCENT == 2
 //name for each group.  maybe move somewhere else
 constexpr char system_name[][17] = {
-			"Zeta Aquilae",
-			"Quartzon System",
-			"Brimspark System",
-			"Limefrost Spiral",
-			"Baloris Prime",
-			"Omega System"};
+			DXX_OURS("Cinder Reach", "Zeta Aquilae"),
+			DXX_OURS("Halden Deep", "Quartzon System"),
+			DXX_OURS("Saltmarch", "Brimspark System"),
+			DXX_OURS("Greywell", "Limefrost Spiral"),
+			DXX_OURS("Thorn Basin", "Baloris Prime"),
+			DXX_OURS("Last Seam", "Omega System")};
 #endif
 
 static void name_frame(grs_canvas &canvas, automap &am, int dx = 0, int dy = 0)

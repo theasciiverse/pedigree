@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 
-from . import art, combat, font, gauges, hog, level, model, palette as P, pcx, sounds, tables, text, walls
+from . import art, combat, doors, font, gauges, hog, level, model, palette as P, pcx, sounds, tables, text, walls
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
@@ -66,9 +66,12 @@ def build(out_dir):
     ham = tables.Ham()
     wl = walls.Walls(os.path.join(DATA, "walls"), pal6, pig)
     ham.textures = wl.textures
-    ham.models = [model.player_ship(), model.drone()]
+    door_tex = [wl.add(pig, f"door{i:02d}", f) for i, f in enumerate(doors.frames(pal6))]
+    ham.models = [model.player_ship(), model.drone(), model.reactor(), model.reactor_wreck()]
+    ham.dead_models = {2: 3}
     ham.gauges = gauges.add(pig, pal6)
     combat.build(pig, pal6, ham)
+    ham.wall_anims = [combat.door_clip(door_tex)]
     ham.player_ship["expl_vclip"] = combat.V_BIG_PLAYER_EXPL
     ham.player_ship["gun_points"] = [
         (-2.0, -0.3, 2.5), (2.0, -0.3, 2.5), (-1.2, -0.6, 2.5), (1.2, -0.6, 2.5),
@@ -81,7 +84,7 @@ def build(out_dir):
     for lname in sorted(os.listdir(os.path.join(DATA, "levels"))):
         if lname.endswith(".txt"):
             with open(os.path.join(DATA, "levels", lname)) as f:
-                lv = level.Level(f.read(), wl)
+                lv = level.Level(f.read(), wl, ham.powerup_vclips)
             files.append((lname[:-4] + ".rl2", lv.build()))
     s22, s11 = tables.Sounds(), tables.Sounds()
     for name, x in samples:

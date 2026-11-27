@@ -106,6 +106,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include <utility>
 
 #include <SDL.h>
+#include "pedigree_text.h"
 
 #if defined(__GNUC__) && defined(WIN32)
 /* Mingw64 _mingw_print_pop.h changes PRIi64 to POSIX-style.  Change it
@@ -371,7 +372,7 @@ static void do_weapon_n_item_stuff(object_array &Objects, control_info &Controls
 		else
 		{	
 			const auto mask = HAS_SECONDARY_FLAG(secondary_weapon_index::proximity);
-			const auto &&[desc, bomb] = (Secondary_last_was_super & mask) ? std::pair("Proximity bombs", secondary_weapon_index::proximity) : std::pair("Smart mines", secondary_weapon_index::smart_mine);
+			const auto &&[desc, bomb] = (Secondary_last_was_super & mask) ? std::pair(DXX_OURS("Trip mines", "Proximity bombs"), secondary_weapon_index::proximity) : std::pair(DXX_OURS("Swarm mines", "Smart mines"), secondary_weapon_index::smart_mine);
 			if (secondary_ammo[bomb] == 0)
 			{
 				HUD_init_message(HM_DEFAULT, "No %s available!", desc);
@@ -1950,7 +1951,7 @@ static window_event_result FinalCheats(const d_level_shared_robot_info_state &Le
 
 	if (gotcha == &game_cheats::homingfire)
 	{
-		HUD_init_message(HM_DEFAULT, "Homing weapons %s!", cheats.homingfire ? (weapons_homing_all(), TXT_ON) : (weapons_homing_all_reset(), TXT_OFF));
+		HUD_init_message(HM_DEFAULT, DXX_OURS("Seeking weapons %s!", "Homing weapons %s!"), cheats.homingfire ? (weapons_homing_all(), TXT_ON) : (weapons_homing_all_reset(), TXT_OFF));
 	}
 #endif
 
@@ -2101,8 +2102,8 @@ public:
 	DXX_MENUITEM(VERB, NUMBER, "Shields", opt_shields, menu_fix_wrapper(plrobj.shields), 0, 200)	\
 	DXX_MENUITEM(VERB, TEXT, TXT_SCORE, opt_txt_score)	\
 	DXX_MENUITEM(VERB, INPUT, score_text, opt_score)	\
-	DXX_MENUITEM(VERB, NUMBER, "Laser Level", opt_laser_level, menu_number_bias_wrapper<1>(plr_laser_level), static_cast<uint8_t>(laser_level::_1) + 1, static_cast<uint8_t>(DXX_MAXIMUM_LASER_LEVEL) + 1)	\
-	DXX_MENUITEM(VERB, NUMBER, "Concussion", opt_concussion, pl_info.secondary_ammo[secondary_weapon_index::concussion], 0, 200)	\
+	DXX_MENUITEM(VERB, NUMBER, DXX_OURS("Pulse Level", "Laser Level"), opt_laser_level, menu_number_bias_wrapper<1>(plr_laser_level), static_cast<uint8_t>(laser_level::_1) + 1, static_cast<uint8_t>(DXX_MAXIMUM_LASER_LEVEL) + 1)	\
+	DXX_MENUITEM(VERB, NUMBER, DXX_OURS("Impact", "Concussion"), opt_concussion, pl_info.secondary_ammo[secondary_weapon_index::concussion], 0, 200)	\
 
 struct wimp_menu_items
 {

@@ -27,6 +27,9 @@ V_PULSE_FLASH = 11
 V_DRONE_FLASH = 12
 V_SPARK = 13
 V_POD = 20
+V_POD_SHIELD = 21
+V_POD_ENERGY = 22
+V_POD_MISSILE = 23
 V_BIG_PLAYER_EXPL = 58
 V_APPEAR = 61
 V_POWERUP_GONE = 62
@@ -36,6 +39,7 @@ W_PULSE = 0
 W_DRONE = 5
 W_IMPACT = 8
 W_FLARE = 9
+W_REACTOR = 6
 
 NONE8 = 0xFF
 
@@ -105,8 +109,32 @@ def robot_record(r):
     return out
 
 
-def powerup_record(vclip, size=3.0, light=0.3):
-    return struct.pack("<B3xB3xii", vclip, NONE8, fx(size), fx(light))
+def powerup_record(vclip, size=3.0, light=0.3, sound=NONE8):
+    return struct.pack("<B3xB3xii", vclip, sound, fx(size), fx(light))
+
+
+def reactor_record(model, guns):
+    """guns: (point, direction) pairs; up to eight."""
+    pts = [g for g, _ in guns] + [(0, 0, 0)] * (8 - len(guns))
+    dirs = [d for _, d in guns] + [(0, 0, 0)] * (8 - len(guns))
+    out = struct.pack("<iI", model, len(guns))
+    for v in pts + dirs:
+        out += struct.pack("<3i", *(fx(c) for c in v))
+    return out
+
+
+def door_clip(frames, play_time=0.8):
+    """The wall animation record (wall.cpp): frames are texture numbers,
+    drawn over the wall (not WCF_TMAP1)."""
+    padded = list(frames) + [0] * (50 - len(frames))
+    return (struct.pack("<iH50H", fx(play_time), len(frames), *padded)
+            + struct.pack("<BxBxh", SND.S_DOOR, SND.S_DOOR, 0)
+            + b"door".ljust(13, b"\0") + b"\0")
+
+
+REACTOR_GUNS = [((5.2 * x, 1.0, 5.2 * z), (x, 0.0, z))
+                for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1),
+                             (0.7, 0.7), (-0.7, 0.7), (0.7, -0.7), (-0.7, -0.7))]
 
 
 DRONE = dict(
@@ -145,6 +173,10 @@ def build(pig, pal6, ham):
     v[V_DRONE_FLASH] = vclip_record(dflash, 0.15, light=0.5)
     v[V_SPARK] = vclip_record(spark, 0.3, light=0.6)
     v[V_POD] = vclip_record(podf, 1.0, light=0.4)
+    for slot, name, colour in ((V_POD_SHIELD, "pods", (0.3, 0.6, 1.0)),
+                               (V_POD_ENERGY, "pode", (1.0, 0.85, 0.2)),
+                               (V_POD_MISSILE, "podm", (1.0, 0.45, 0.1))):
+        v[slot] = vclip_record(frames(name, S.pod(16, 8, colour)), 1.0, light=0.4)
     v[V_BIG_PLAYER_EXPL] = vclip_record(big, 1.6, light=1.5)
     v[V_APPEAR] = vclip_record(appear, 1.0, light=0.8)
     v[V_POWERUP_GONE] = vclip_record(spark, 0.3, light=0.4)
@@ -172,7 +204,18 @@ def build(pig, pal6, ham):
     w[W_DRONE] = weapon_record(drone)
     w[W_IMPACT] = weapon_record(impact)
     w[W_FLARE] = weapon_record(flare)
+    reactor_shot = dict(bitmap=shot("breact", 14, (1, 1, 0.9), (1.0, 0.6, 0.1)), blob=1.6,
+                        flash_vclip=V_DRONE_FLASH, flash_sound=SND.S_DRONE_FIRE,
+                        strength=[4, 5, 6, 8, 10], speed=[45, 55, 65, 75, 85],
+                        lifetime=5.0, light=0.8, flash_size=2.0)
+    w[W_REACTOR] = weapon_record(reactor_shot)
     ham.weapons = w
 
     ham.robots = [robot_record(DRONE)]
-    ham.powerups = [powerup_record(V_POD)] * N_POWERUPS
+    p = [powerup_record(V_POD, sound=SND.S_PICKUP)] * N_POWERUPS
+    p[1] = powerup_record(V_POD_ENERGY, sound=SND.S_PICKUP)       # energy
+    p[2] = powerup_record(V_POD_SHIELD, sound=SND.S_PICKUP)       # shield boost
+    p[10] = p[11] = powerup_record(V_POD_MISSILE, sound=SND.S_PICKUP)
+    ham.powerups = p
+    ham.reactors = [reactor_record(2, REACTOR_GUNS)]
+    ham.powerup_vclips = {"+": V_POD_SHIELD, "%": V_POD_ENERGY, "!": V_POD_MISSILE}

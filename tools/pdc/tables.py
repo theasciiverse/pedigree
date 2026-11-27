@@ -43,6 +43,9 @@ class Ham:
         self.weapons = []
         self.robots = []
         self.powerups = []
+        self.wall_anims = []        # packed wclip records
+        self.reactors = []          # packed reactor records
+        self.dead_models = {}       # model -> its wreck
         self.first_multi_bitmap = 0
         self.marker_model = -1
 
@@ -55,7 +58,7 @@ class Ham:
         out += bytes(s for s, _ in self.sounds) + bytes(a for _, a in self.sounds)
         out += i32(len(self.vclips)) + b"".join(self.vclips)
         out += i32(0)               # effect clips
-        out += i32(0)               # wall animations
+        out += i32(len(self.wall_anims)) + b"".join(self.wall_anims)
         out += i32(len(self.robots)) + b"".join(self.robots)
         out += i32(0)               # robot joints
         out += i32(len(self.weapons)) + b"".join(self.weapons)
@@ -66,7 +69,7 @@ class Ham:
             out += m.record(len(d))
         out += b"".join(datas)
         out += i32(*([-1] * len(self.models))) if self.models else b""  # dying
-        out += i32(*([-1] * len(self.models))) if self.models else b""  # dead
+        out += i32(*(self.dead_models.get(i, -1) for i in range(len(self.models)))) if self.models else b""  # dead
         lo, hi = self.gauges
         out += i32(len(lo))         # gauges, low then high resolution
         out += struct.pack(f"<{len(lo)}H", *lo) + struct.pack(f"<{len(hi)}H", *hi)
@@ -79,7 +82,7 @@ class Ham:
             out += i32(*(fix(c) for c in v))
         out += i32(0)               # cockpits
         out += i32(self.first_multi_bitmap)
-        out += i32(0)               # reactors
+        out += i32(len(self.reactors)) + b"".join(self.reactors)
         out += i32(self.marker_model)
         # GameBitmapXlat: the engine reads one entry per bitmap slot.
         out += struct.pack(f"<{MAX_BITMAP_FILES}h", *range(MAX_BITMAP_FILES))

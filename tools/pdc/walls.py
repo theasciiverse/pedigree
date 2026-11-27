@@ -14,6 +14,7 @@ from PIL import Image
 from . import palette as P
 
 BM_FLAG_TRANSPARENT = 1
+BM_FLAG_SUPER_TRANSPARENT = 2
 
 
 def load_list(walls_dir):
@@ -54,6 +55,18 @@ class Walls:
             light = self.LAMP_LIGHT if name.startswith(("lamp", "exit")) else 0.0
             self.names.append(name)
             self.textures.append((bi, tmap_info(light=light)))
+
+    def add(self, pig, name, idx, light=0.0):
+        """A wall drawn by code (door frames); returns its number."""
+        flags = 0
+        if (idx == P.TRANSPARENT).any():
+            flags |= BM_FLAG_TRANSPARENT
+        if (idx == P.SUPER_TRANSPARENT).any():
+            flags |= BM_FLAG_SUPER_TRANSPARENT
+        bi = pig.add(name, idx, flags=flags)
+        self.names.append(name)
+        self.textures.append((bi, tmap_info(light=light)))
+        return len(self.names) - 1
 
     def number(self, name):
         return self.names.index(name)
