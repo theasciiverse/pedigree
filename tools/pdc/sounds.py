@@ -69,17 +69,15 @@ def _noise(sec, seed):
     return np.random.default_rng(seed).uniform(-1, 1, len(_t(sec)))
 
 
-def _lowpass(x, alpha, block=128):
-    """One-pole low pass; alpha may be an array (a sweeping filter),
-    applied per block of samples."""
-    from scipy.signal import lfilter
-    al = np.broadcast_to(np.asarray(alpha, dtype=np.float64), x.shape)
-    y = np.empty_like(x)
-    zi = np.zeros(1)
-    for i in range(0, len(x), block):
-        a = float(al[i])
-        y[i:i + block], zi = lfilter([a], [1, a - 1], x[i:i + block], zi=zi)
-    return y
+def _lowpass(x, alpha):
+    """One-pole low pass; alpha may be an array (a sweeping filter)."""
+    al = np.broadcast_to(np.asarray(alpha, dtype=np.float64), x.shape).tolist()
+    y = [0.0] * len(x)
+    acc = 0.0
+    for i, v in enumerate(x.tolist()):
+        acc += al[i] * (v - acc)
+        y[i] = acc
+    return np.array(y)
 
 
 def pulse():

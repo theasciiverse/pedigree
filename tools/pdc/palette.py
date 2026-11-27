@@ -51,9 +51,11 @@ def closest(pal6, rgb6):
     """Nearest palette index (0..253) for each 6-bit RGB row of rgb6."""
     p = pal6[:254].astype(np.int32)
     q = np.asarray(rgb6, dtype=np.int32).reshape(-1, 3)
+    # Pictures repeat colours: match each distinct one once.
+    uniq, inv = np.unique(q, axis=0, return_inverse=True)
     w = np.array([3, 4, 2])
-    d = (((q[:, None, :] - p[None, :, :]) ** 2) * w).sum(axis=2)
-    return d.argmin(axis=1).astype(np.uint8)
+    d = (((uniq[:, None, :] - p[None, :, :]) ** 2) * w).sum(axis=2)
+    return d.argmin(axis=1).astype(np.uint8)[inv.ravel()]
 
 
 def fade_table(pal6):

@@ -82,7 +82,7 @@ grab and original-CD track order are left out of the term build
 
 ## Data pipeline
 
-`tools/pdc` (Python 3 with numpy, Pillow and SciPy; a build tool, never shipped)
+`tools/pdc` (Python 3 with numpy and Pillow; a build tool, never shipped)
 compiles `data/` into `build/data/pedigree.hog`:
 
     python3 -m tools.pdc.build            # writes build/data/pedigree.hog
