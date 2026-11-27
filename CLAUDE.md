@@ -82,7 +82,7 @@ grab and original-CD track order are left out of the term build
 
 ## Data pipeline
 
-`tools/pdc` (Python 3 with numpy and Pillow; a build tool, never shipped)
+`tools/pdc` (Python 3 with numpy, Pillow and SciPy; a build tool, never shipped)
 compiles `data/` into `build/data/pedigree.hog`:
 
     python3 -m tools.pdc.build            # writes build/data/pedigree.hog
@@ -124,6 +124,13 @@ The engine looks for `pedigree.hog` and the built-in campaign
   Static light is computed per corner from the lamps. `*` is a drone,
   `X` is past the exit: the side into it is a glowing illusion wall with
   an exit trigger. No doors, reactor or pick-ups in levels yet.
+- `sounds.py`: every sound synthesised in code (gun, drone shot,
+  missile, flare, two explosions, spark, clank, hits, HUD beeps, the
+  drone's chirp), 22050 Hz into `descent2.s22` and halved into `.s11`,
+  plus the table from the engine's sound slots to them (all other slots
+  silent). Our weapons and the drone use slots 2 to 8. Test sound
+  without speakers with `SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE=out.raw`
+  (44100 Hz stereo s16).
 - `sprites.py`, `combat.py`: what fights, all drawn by code: shots,
   muzzle flashes, explosions, the warp-in, a pick-up glow (animation
   slots fixed by the engine: 2 small explosion, 61 warp-in, ...);

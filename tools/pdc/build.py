@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 
-from . import art, combat, font, gauges, hog, level, model, palette as P, pcx, tables, text, walls
+from . import art, combat, font, gauges, hog, level, model, palette as P, pcx, sounds, tables, text, walls
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
@@ -74,6 +74,8 @@ def build(out_dir):
         (-2.0, -0.3, 2.5), (2.0, -0.3, 2.5), (-1.2, -0.6, 2.5), (1.2, -0.6, 2.5),
         (-1.5, -0.8, 1.5), (1.5, -0.8, 1.5), (0.0, -0.5, 3.0), (0.0, -0.9, -1.5)]
     ham.player_ship["model"] = 0
+    samples, table = sounds.build()
+    ham.sounds = [(n, n) for n in table]
     files.append(("descent2.ham", ham.build()))
     files.append(("groupa.pig", pig.build()))
     for lname in sorted(os.listdir(os.path.join(DATA, "levels"))):
@@ -81,8 +83,11 @@ def build(out_dir):
             with open(os.path.join(DATA, "levels", lname)) as f:
                 lv = level.Level(f.read(), wl)
             files.append((lname[:-4] + ".rl2", lv.build()))
-    snd = tables.Sounds().build()
-    files += [("descent2.s22", snd), ("descent2.s11", snd)]
+    s22, s11 = tables.Sounds(), tables.Sounds()
+    for name, x in samples:
+        s22.add(name, sounds.to_u8(x))
+        s11.add(name, sounds.to_u8(x, rate=sounds.RATE // 2))
+    files += [("descent2.s22", s22.build()), ("descent2.s11", s11.build())]
     files.append(("pedigree.mn2", mission()))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "pedigree.hog")

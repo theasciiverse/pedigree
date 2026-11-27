@@ -11,6 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import struct
 
 from . import sprites as S
+from . import sounds as SND
 from .model import fx
 
 N_VCLIPS = 100
@@ -52,6 +53,7 @@ def weapon_record(w):
              fire_count=1, ammo_usage=0, weapon_vclip=NONE8, destroyable=0,
              matter=0, bounce=0, homing=0, speedvar=128, flags=0, flash=0,
              afterburner_size=0, children=NONE8, energy=0.0, fire_wait=0.25,
+             flash_sound=NONE8, robot_hit_sound=SND.ROBOT_HIT, wall_hit_sound=SND.S_SPARK,
              bitmap=0, blob=1.0, flash_size=1.0, impact=2.0, strength=5.0,
              speed=100.0, mass=0.2, drag=0.0, thrust=0.0, po_len=10.0, light=0.0,
              lifetime=3.0, damage_radius=0.0)
@@ -61,11 +63,11 @@ def weapon_record(w):
         return v if isinstance(v, (list, tuple)) else [v] * NDL
 
     out = struct.pack("<BBBxBx", g["render"], g["persistent"], g["model"], g["model_inner"])
-    out += struct.pack("<BBBx", g["flash_vclip"], g["robot_hit_vclip"], NONE8)   # flash sound
+    out += struct.pack("<BBBx", g["flash_vclip"], g["robot_hit_vclip"], g["flash_sound"])
     out += struct.pack("<Bb", g["wall_hit_vclip"], g["fire_count"])
-    out += struct.pack("<Bx", NONE8)                                            # robot hit sound
+    out += struct.pack("<Bx", g["robot_hit_sound"])
     out += struct.pack("<bB", g["ammo_usage"], g["weapon_vclip"])
-    out += struct.pack("<Bx", NONE8)                                            # wall hit sound
+    out += struct.pack("<Bx", g["wall_hit_sound"])
     out += struct.pack("<bBBbBBbbB", g["destroyable"], g["matter"], g["bounce"], g["homing"],
                        g["speedvar"], g["flags"], g["flash"], g["afterburner_size"], g["children"])
     out += struct.pack("<iiiH", fx(g["energy"]), fx(g["fire_wait"]), fx(1.0), g["bitmap"])
@@ -85,7 +87,7 @@ def robot_record(r):
     for g in guns:
         out += struct.pack("<3i", *(fx(c) for c in g))
     out += bytes(8)                                             # gun submodels
-    out += struct.pack("<hhhh", r["exp1"], -1, r["exp2"], -1)   # vclips, no sounds
+    out += struct.pack("<hhhh", r["exp1"], r["exp1_sound"], r["exp2"], r["exp2_sound"])
     out += struct.pack("<BBBBBbBb", r["weapon"], NONE8, len(r["guns"]),
                        0, 0, 0, 0, 0)        # contains id/count/prob/type, kamikaze
     out += struct.pack("<hbb", r["score"], 0, 0)
@@ -94,7 +96,7 @@ def robot_record(r):
         out += struct.pack("<5i", *(fx(v) for v in r[key]))
     out += struct.pack("<5b", *r["rapidfire"]) + struct.pack("<5b", *r["evade"])
     out += struct.pack("<bb", 0, r.get("attack", 0))           # cloak, attack type
-    out += bytes([NONE8] * 4)                                   # see/attack/claw/taunt sounds
+    out += bytes([r["see_sound"], NONE8, NONE8, NONE8])         # see/attack/claw/taunt
     out += bytes(8)                                             # boss .. death roll
     out += struct.pack("<B3x", 0)                               # flags
     out += struct.pack("<BBBB", NONE8, 0, r["behavior"], r["aim"])
@@ -109,6 +111,7 @@ def powerup_record(vclip, size=3.0, light=0.3):
 
 DRONE = dict(
     model=1, guns=[(0.0, -0.3, 3.4)], exp1=V_SMALL_EXPL, exp2=V_BIG_EXPL,
+    exp1_sound=SND.S_EXPL_SMALL, exp2_sound=SND.S_EXPL_BIG, see_sound=SND.S_DRONE_SEE,
     weapon=W_DRONE, score=150, light=0.4, strength=16.0, mass=4.0, drag=0.5,
     fov=[0.3] * NDL,                         # cosine: sees about 72 degrees off its nose
     firing_wait=[2.4, 1.8, 1.4, 1.1, 0.8],
@@ -151,18 +154,19 @@ def build(pig, pal6, ham):
         return pig.add(name, S.to_idx(S.glow(n, core, rim), pal6), flags=1)
 
     pulse = dict(bitmap=shot("bpulse", 12, (1, 1, 1), (0.2, 1.0, 0.5)), blob=0.9,
-                 flash_vclip=V_PULSE_FLASH, energy=0.5, fire_wait=0.22, strength=4.0,
+                 flash_vclip=V_PULSE_FLASH, flash_sound=SND.LASER_FIRED, energy=0.5, fire_wait=0.22, strength=4.0,
                  speed=140.0, lifetime=2.5, light=0.6, flash_size=1.4)
     drone = dict(bitmap=shot("bdrone", 12, (1, 1, 0.8), (1.0, 0.25, 0.15)), blob=1.1,
-                 flash_vclip=V_DRONE_FLASH, strength=[3, 4, 5, 6, 7],
+                 flash_vclip=V_DRONE_FLASH, flash_sound=SND.S_DRONE_FIRE, strength=[3, 4, 5, 6, 7],
                  speed=[50, 60, 70, 80, 90], lifetime=4.0, light=0.5, flash_size=1.4)
     impact = dict(bitmap=shot("bimpact", 16, (1, 1, 0.7), (1.0, 0.55, 0.1)), blob=1.4,
-                  flash_vclip=V_PULSE_FLASH, matter=1, destroyable=1, ammo_usage=1,
+                  flash_vclip=V_PULSE_FLASH, flash_sound=SND.S_MISSILE, matter=1, destroyable=1, ammo_usage=1,
                   fire_wait=0.6, strength=30.0, speed=90.0, lifetime=5.0, light=1.0,
                   damage_radius=18.0, impact=6.0, robot_hit_vclip=V_SMALL_EXPL,
-                  wall_hit_vclip=V_SMALL_EXPL)
+                  wall_hit_vclip=V_SMALL_EXPL, robot_hit_sound=SND.S_EXPL_SMALL,
+                  wall_hit_sound=SND.S_EXPL_SMALL)
     flare = dict(bitmap=shot("bflare", 12, (1, 1, 1), (1.0, 0.9, 0.5)), blob=1.0,
-                 fire_wait=0.5, energy=1.0, strength=1.0, speed=60.0, lifetime=12.0,
+                 flash_sound=SND.S_FLARE, fire_wait=0.5, energy=1.0, strength=1.0, speed=60.0, lifetime=12.0,
                  light=2.0, persistent=0)
     w = [weapon_record(pulse)] * N_WEAPONS
     w[W_DRONE] = weapon_record(drone)
