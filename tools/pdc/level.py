@@ -12,7 +12,8 @@ characters; every character that is not a space or '.' is an open cube,
 Upper case is the same with a lamp in the ceiling. '@' is the start: a
 metal cube, facing up the page. Markers sit in a cube made like its
 neighbours: '*' a drone, '^' a wasp, '#' a brute, '$' a sentry turret, '&' the reactor, '+' a shield boost, '%' an
-energy boost, '!' four Impact missiles, '0' to '4' scenery standing on
+energy boost, '!' four Impact missiles, 'W' the Spray Gun, '?' four Seeker
+missiles, '0' to '4' scenery standing on
 the floor (barrels and a big tank blow up when shot; a generator, a
 relay machine and a boulder do not). '=' is a metal cube with a
 sliding door on each open side (doors close again by themselves); 'L'
@@ -344,7 +345,8 @@ class Level:
         o += struct.pack("<ii", 0, -1)
         return bytes(o)
 
-    POWERUPS = {"+": 2, "%": 1, "!": 11}    # shield boost, energy, four missiles
+    # shield boost, energy, four Impact missiles, the Spray Gun, four Seekers
+    POWERUPS = {"+": 2, "%": 1, "!": 11, "W": 14, "?": 19}
 
     def powerup(self, c, kind, vclip):
         pos = tuple((a + 0.5) * CELL for a in c)

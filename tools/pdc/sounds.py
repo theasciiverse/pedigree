@@ -43,6 +43,7 @@ S_SPARK = 7
 S_DRONE_SEE = 8
 S_PICKUP = 9
 S_DOOR = 12
+S_SPRAY = 13
 SIREN = 32
 REFUEL = 62
 
@@ -87,6 +88,12 @@ def _lowpass(x, alpha):
 def pulse():
     x = 0.6 * _sweep(1600, 420, 0.13, "square") + 0.4 * _sweep(1610, 430, 0.13)
     return x * _env(len(x), curve=2.0)
+
+
+def spray():
+    """Three quick chirps on top of each other: the Spray Gun."""
+    x = sum(_sweep(f, f * 0.3, 0.12, "square") for f in (1300, 1700, 2100)) / 3
+    return 0.8 * x * _env(len(x), curve=2.5)
 
 
 def drone_fire():
@@ -190,6 +197,7 @@ def build():
     """Returns (samples by name in file order, Sounds table)."""
     effects = [
         ("pulse", pulse(), [LASER_FIRED]),
+        ("spray", spray(), [S_SPRAY]),
         ("dronefir", drone_fire(), [S_DRONE_FIRE]),
         ("missile", missile(), [S_MISSILE, DROP_WEAPON]),
         ("flare", flare(), [S_FLARE]),

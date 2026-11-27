@@ -30,6 +30,8 @@ V_POD = 20
 V_POD_SHIELD = 21
 V_POD_ENERGY = 22
 V_POD_MISSILE = 23
+V_POD_SPRAY = 24
+V_POD_SEEKER = 25
 V_BIG_PLAYER_EXPL = 58
 V_APPEAR = 61
 V_POWERUP_GONE = 62
@@ -38,6 +40,8 @@ V_POWERUP_GONE = 62
 W_PULSE = 0
 W_DRONE = 5
 W_IMPACT = 8
+W_SPRAY = 12
+W_SEEKER = 15
 W_FLARE = 9
 W_REACTOR = 6
 W_WASP = 10
@@ -228,7 +232,9 @@ def build(pig, pal6, ham, model_points):
     v[V_POD] = vclip_record(podf, 1.0, light=0.4)
     for slot, name, colour in ((V_POD_SHIELD, "pods", (0.3, 0.6, 1.0)),
                                (V_POD_ENERGY, "pode", (1.0, 0.85, 0.2)),
-                               (V_POD_MISSILE, "podm", (1.0, 0.45, 0.1))):
+                               (V_POD_MISSILE, "podm", (1.0, 0.45, 0.1)),
+                               (V_POD_SPRAY, "podw", (0.7, 1.0, 0.3)),
+                               (V_POD_SEEKER, "podk", (1.0, 0.35, 0.9))):
         v[slot] = vclip_record(frames(name, S.pod(16, 8, colour)), 1.0, light=0.4)
     v[V_BIG_PLAYER_EXPL] = vclip_record(big, 1.6, light=1.5)
     v[V_APPEAR] = vclip_record(appear, 1.0, light=0.8)
@@ -257,6 +263,15 @@ def build(pig, pal6, ham, model_points):
     w[W_DRONE] = weapon_record(drone)
     w[W_IMPACT] = weapon_record(impact)
     w[W_FLARE] = weapon_record(flare)
+    # The Spray Gun: the engine fires three of these per shot, fanned out
+    # side to side and up and down in turn.
+    spray = dict(bitmap=shot("bspray", 10, (1, 1, 0.9), (0.7, 1.0, 0.2)), blob=0.8,
+                 flash_vclip=V_PULSE_FLASH, flash_sound=SND.S_SPRAY, energy=0.6, fire_wait=0.25,
+                 strength=3.0, speed=120.0, lifetime=2.0, light=0.5, flash_size=1.2)
+    w[W_SPRAY] = weapon_record(spray)
+    seeker = dict(impact, bitmap=shot("bseeker", 16, (1, 0.9, 1), (1.0, 0.3, 0.85)),
+                  homing=1, strength=26.0, speed=70.0, lifetime=7.0, thrust=0.0)
+    w[W_SEEKER] = weapon_record(seeker)
     reactor_shot = dict(bitmap=shot("breact", 14, (1, 1, 0.9), (1.0, 0.6, 0.1)), blob=1.6,
                         flash_vclip=V_DRONE_FLASH, flash_sound=SND.S_DRONE_FIRE,
                         strength=[4, 5, 6, 8, 10], speed=[45, 55, 65, 75, 85],
@@ -287,6 +302,9 @@ def build(pig, pal6, ham, model_points):
     p[1] = powerup_record(V_POD_ENERGY, sound=SND.S_PICKUP)       # energy
     p[2] = powerup_record(V_POD_SHIELD, sound=SND.S_PICKUP)       # shield boost
     p[10] = p[11] = powerup_record(V_POD_MISSILE, sound=SND.S_PICKUP)
+    p[14] = powerup_record(V_POD_SPRAY, sound=SND.S_PICKUP)       # the Spray Gun
+    p[18] = p[19] = powerup_record(V_POD_SEEKER, sound=SND.S_PICKUP)
     ham.powerups = p
     ham.reactors = [reactor_record(2, REACTOR_GUNS)]
-    ham.powerup_vclips = {"+": V_POD_SHIELD, "%": V_POD_ENERGY, "!": V_POD_MISSILE}
+    ham.powerup_vclips = {"+": V_POD_SHIELD, "%": V_POD_ENERGY, "!": V_POD_MISSILE,
+                          "W": V_POD_SPRAY, "?": V_POD_SEEKER}
