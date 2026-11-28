@@ -51,4 +51,4 @@ xcuserdata
 
 # Brewfile installation artifacts
 #################################
-Brewfile.lock.json
+Brewfile.lock.json/stage

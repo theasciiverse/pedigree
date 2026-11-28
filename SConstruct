@@ -5676,11 +5676,14 @@ class DXXProgram(DXXCommon):
 				'term/av_look.c', 'term/av_overlay.c', 'term/av_pictures.c',
 				'term/av_pointer.c', 'term/av_render.c', 'term/av_term.c']
 			# chafa and libcaca pictures when installed, as in Aftershock.
+			# A release links them statically: PKG_CONFIG names a pkg-config
+			# that adds --static (asciiverse/build.sh).
+			pkgconfig = os.environ.get('PKG_CONFIG', 'pkg-config')
 			for lib, define, src in (('chafa', 'AV_HAVE_CHAFA', 'term/av_chafa.c'), ('caca', 'AV_HAVE_CACA', 'term/av_caca.c')):
-				if subprocess.call(['pkg-config', '--exists', lib]) == 0:
-					cenv.ParseConfig(f'pkg-config --cflags {lib}')
+				if subprocess.call([pkgconfig, '--exists', lib]) == 0:
+					cenv.ParseConfig(f'{pkgconfig} --cflags {lib}')
 					cenv.Append(CPPDEFINES = [define])
-					env.ParseConfig(f'pkg-config --libs {lib}')
+					env.ParseConfig(f'{pkgconfig} --libs {lib}')
 					csources.append(src)
 			for src in csources:
 				objects.append(cenv.Object(target = os.path.join(user_settings.builddir, src[:-2] + '.o'), source = src))
