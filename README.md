@@ -29,6 +29,24 @@ four generations. Nobody is surprised they called you first.
 | Tab | map |
 | Esc | menu |
 
+A gamepad works too, plugged in before or during play:
+
+| Pad | |
+|---|---|
+| left stick | thrust (up, down), slide (left, right) |
+| right stick | turn and pitch |
+| LB / RB | bank |
+| right trigger | fire the gun |
+| left trigger | fire a missile |
+| Y | drop a flare |
+| X | rear view |
+| d-pad left, right | next gun, next missile |
+| d-pad down | map |
+| Start | pause |
+| A / B in menus | choose, back |
+
+Both can be rebound under Options, Controls.
+
 Sit in an amber energy station to fill your energy, and in a cyan repair
 bay to mend your shields. Destroy the reactor (or whatever runs the
 level) and the locked door to the exit opens, and a countdown starts: be

@@ -298,7 +298,12 @@ plus status line; the frames hold only the engine's canvas); with
 end (the last frames are often the quit clearing the screen; static
 screens send few frames). `PEDIGREE_TEXTLOG=path` (set by keyrun.sh as
 OUT/text.txt) logs every line of text handed to the terminal: x, y,
-w, h, centred, palette colour, text. Always run the game in tests through it, or another memory cap: a
+w, h, centred, palette colour, text. `tools/test/vpad.py "8:a|2:b|1:ly=-32000|..."`,
+started just before keyrun.sh, plugs in a virtual Xbox 360 pad through
+/dev/uinput (writable here) and plays a schedule on it; SDL maps it like a
+real one. The pad was checked with it on 2026-11-28: A and B in menus and
+briefings, both sticks, the trigger fire, all on DXX-Rebirth's own
+game-controller defaults (kconfig.cpp), no changes needed. Always run the game in tests through it, or another memory cap: a
 runaway quit loop once took the whole machine down (2026-11-27). When
 driving it through `script`, the input pipe closing at the end arrives as
 Ctrl-D (fire plus slide right); a key sent in the same instant as the
