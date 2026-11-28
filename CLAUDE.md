@@ -303,7 +303,19 @@ started just before keyrun.sh, plugs in a virtual Xbox 360 pad through
 /dev/uinput (writable here) and plays a schedule on it; SDL maps it like a
 real one. The pad was checked with it on 2026-11-28: A and B in menus and
 briefings, both sticks, the trigger fire, all on DXX-Rebirth's own
-game-controller defaults (kconfig.cpp), no changes needed. Always run the game in tests through it, or another memory cap: a
+game-controller defaults (kconfig.cpp), no changes needed. A pad plugged
+in mid-game is found too, except under `env -i` (the recording script),
+so the pad goes in before the game there.
+
+`tools/test/pilot.py OUT/dbg.txt --start=6 --time=S --log=FILE`, started
+beside keyrun.sh with `PEDIGREE_DEBUG_HZ=20`, is an autopilot on that pad:
+it plans routes over the level files (cubes of 20 units), steers by the
+ship state in PEDIGREE_DEBUG (which also logs `play lvl= fly= cc= cd=
+dead= end=` and the reactor), shoots robots it can see while weaving,
+picks up the miners, shoots the reactor, flies out, presses A outside
+flight, backs off and shoots when stuck (barrels), and ends with time and
+deaths per level. Pad signs: +rx turns right, +ry pitches the nose down,
+RB lowers the right wing. Always run the game in tests through it, or another memory cap: a
 runaway quit loop once took the whole machine down (2026-11-27). When
 driving it through `script`, the input pipe closing at the end arrives as
 Ctrl-D (fire plus slide right); a key sent in the same instant as the

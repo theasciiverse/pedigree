@@ -39,6 +39,10 @@
 #include "d_levelstate.h"
 #include "kconfig.h"
 #include "timer.h"
+#include "gameseq.h"
+#include "cntrlcen.h"
+#include "endlevel.h"
+#include "window.h"
 
 extern "C" {
 #include "av_keys.h"
@@ -649,21 +653,37 @@ void gr_palette_read(palette_array_t &pal)
 
 namespace pedigree {
 
-/* PEDIGREE_DEBUG=file: once a second, where the ship is and how it is
- * driven (a test aid; nothing is written without the variable). */
+/* PEDIGREE_DEBUG=file: four times a second (PEDIGREE_DEBUG_HZ=n for n),
+ * where the ship is and how it is driven, and the state of play: level,
+ * flying or not, reactor down, countdown, dead (a test aid, which the
+ * autopilot tools/test/pilot.py reads; nothing is written without the
+ * variable). */
 void debug_tick()
 {
 	static const char *const path = std::getenv("PEDIGREE_DEBUG");
+	static const int hz = [] {
+		const char *const v = std::getenv("PEDIGREE_DEBUG_HZ");
+		const int n = v ? std::atoi(v) : 4;
+		return n > 0 && n <= 100 ? n : 4;
+	}();
 	static fix64 last;
 	if (!path)
 		return;
 	const fix64 now = timer_query();
-	if (now - last < F1_0 / 4)
+	if (now - last < F1_0 / hz)
 		return;
 	last = now;
 	if (FILE *f = std::fopen(path, "a"))
 	{
 		const auto o = dsx::ConsoleObject;
+		if (o)
+			std::fprintf(f, "play lvl=%d fly=%d cc=%d cd=%d dead=%d end=%d\n",
+				Current_level_num,
+				Game_wind && window_get_front() == Game_wind,
+				int{dsx::LevelUniqueObjectState.ControlCenterState.Control_center_destroyed},
+				dsx::LevelUniqueObjectState.ControlCenterState.Countdown_seconds_left,
+				static_cast<int>(Player_dead_state),
+				static_cast<int>(Endlevel_sequence));
 		if (o)
 			std::fprintf(f, "t=%lld f=%d,%d,%d r=%d,%d,%d u=%d,%d,%d pos=%d,%d,%d seg=%u ctl=%u mov=%u vel=%d,%d,%d thrust=%d,%d,%d ft=%d acc=%d rev=%d sl=%d fwd=%d side=%d mz=%d sh=%d en=%d\n",
 				static_cast<long long>((now * 100) >> 16),
@@ -686,6 +706,9 @@ void debug_tick()
 					static_cast<unsigned>(r.ctype.ai_info.GOAL_STATE),
 					r.pos.x >> 16, r.pos.y >> 16, r.pos.z >> 16,
 					vm_vec_mag_quick(r.mtype.phys_info.velocity) >> 16);
+			else if (r.type == OBJ_CNTRLCEN)
+				std::fprintf(f, "  reactor pos=%d,%d,%d shields=%d\n",
+					r.pos.x >> 16, r.pos.y >> 16, r.pos.z >> 16, r.shields >> 16);
 		std::fclose(f);
 	}
 }
