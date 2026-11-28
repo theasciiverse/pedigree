@@ -10,7 +10,9 @@
 #   P=~/.local/share/pedigree-tools/bin/python3
 #   $P ../aftershock/asciiverse/recast.py build/raw.cast build/recast.cast 12 8
 #   $P ../../hub/tools/casttrim.py build/recast.cast build/trim.cast 13.5 73.5
-#   $P ../aftershock/asciiverse/recast.py build/trim.cast asciiverse/pedigree.cast 10 16
+#   $P ../aftershock/asciiverse/recast.py build/trim.cast asciiverse/pedigree.cast 8 24
+# (the site is on Cloudflare Pages, which takes files up to 25 MiB; 10 fps
+# at tolerance 16 made 34 MiB, 8 fps at 24 makes 23 MiB)
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 set -eu
