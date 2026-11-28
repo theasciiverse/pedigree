@@ -11,7 +11,7 @@
 # archives, and libstdc++ and libgcc are linked in. No libcaca: its
 # picture is for local builds.
 #
-# Needs a C++23 compiler (GCC 13 or newer; CXX and CC name it), cmake,
+# Needs a C++23 compiler (GCC 14 or newer; CXX and CC name it), cmake,
 # SCons, pkg-config, Python 3 with numpy and Pillow, and the -dev packages
 # for libpng, zlib, chafa, GLib, ALSA, PulseAudio and udev.
 set -eu
