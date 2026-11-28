@@ -5,11 +5,7 @@ title = "Pedigree"
 description = "A six-degrees-of-freedom mine shooter in your terminal: fly a mining ship down tunnels that go every way at once, where the robots have stopped taking orders and started shooting."
 year = 2026
 new = true
-# draft: the engine's terms (COPYING.txt: GPLv3 for the DXX and Rebirth
-# contributions, with an exception for the older code's own licence), our
-# code and data GPL-3.0-or-later, walls, models and music CC0; to be
-# settled before the title enters hub/catalog
-license = "GPL-3.0-or-later AND LicenseRef-DXX-Rebirth AND CC0-1.0"
+license = "GPL-3.0-or-later AND LicenseRef-Free-Noncommercial"
 repo = "theasciiverse/pedigree"
 provenance = "Pedigree runs on DXX-Rebirth, the engine the DXX-Rebirth team has kept flying since 2006, with a world of its own built for the terminal in 2026: the Cinder Reach, its robots, its miners and its levels."
 topics = ["shooter", "6dof", "3d", "mines", "robots", "music"]
