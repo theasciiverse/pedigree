@@ -76,6 +76,21 @@ This folder is a git repo on DXX-Rebirth (remote `upstream`, full history;
   `~/.local/share/pedigree-tools`, PhysicsFS 3.2.0 built static into
   `build/deps` (sha256 1991500e...d560).
 
+Releases (from v0.9.0, 2026-11-28): a `v*` tag runs
+`.github/workflows/release.yml` (DXX-Rebirth's own workflows are gone):
+Linux x86-64 and ARM64 on Ubuntu 22.04 with GCC 14 from the toolchain PPA
+(the engine needs C++23 deducing this, so GCC 13 is too old).
+`asciiverse/build.sh` builds SDL2, SDL2_mixer (stb_vorbis only) and
+PhysicsFS static from pinned tarballs, takes libpng, zlib, chafa and GLib
+from their static archives, and links libstdc++ in: the binary needs libc
+and libm only, SDL loads ALSA, PulseAudio, PipeWire and udev at run time.
+`asciiverse/stage.sh` lays out the archive; the start script
+`asciiverse/pedigree` points D2X_REBIRTH_HOME at
+`$XDG_STATE_HOME/pedigree` (pilots, settings, scores). Test the release
+build locally in `docker run ubuntu:22.04` (`--memory=4g`) on a fresh
+clone. Our tags are plain `vX.Y.Z`; the upstream remote's tags are
+DXX-Rebirth's, so never `git push --tags`, push our tag by name.
+
 Build and run (always under the 4G scope, as in Aftershock):
 
     export PKG_CONFIG_PATH=$PWD/build/deps/lib/pkgconfig
