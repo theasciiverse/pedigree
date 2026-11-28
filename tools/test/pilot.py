@@ -2,7 +2,7 @@
 a virtual pad (vpad.Pad), steering by the ship state the game writes to
 PEDIGREE_DEBUG (best at PEDIGREE_DEBUG_HZ=20).
 
-    python3 tools/test/pilot.py DEBUGFILE [--time=S] [--log=FILE] [--start=S]
+    python3 tools/test/pilot.py DEBUGFILE [--time=S] [--log=FILE] [--start=S] [--levels=DIR]
 
 It plans on the level files (data/levels/levelNN.txt, cubes of 20 units):
 a route through open cubes to the nearest miner not yet picked up, then
@@ -31,12 +31,13 @@ from tools.pdc import level as levelfile  # noqa: E402
 
 CELL = 20.0
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+LEVELS = os.path.join(ROOT, "data", "levels")     # --levels=DIR for a test hog
 FULL = 32767
 SOLID_MARKS = set()     # every non-space, non-dot character is an open cube
 
 
 def load_level(num):
-    path = os.path.join(ROOT, "data", "levels", f"level{num:02d}.txt")
+    path = os.path.join(LEVELS, f"level{num:02d}.txt")
     with open(path) as f:
         return levelfile.parse(f.read())
 
@@ -403,6 +404,8 @@ def main():
     path = sys.argv[1]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[2:] if a.startswith("--") and "=" in a)
     limit = float(opts.get("time", 600))
+    global LEVELS
+    LEVELS = opts.get("levels", LEVELS)
     log = open(opts["log"], "w") if "log" in opts else sys.stderr
     pad = vpad.Pad()
     time.sleep(float(opts.get("start", 0)))

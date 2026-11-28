@@ -177,7 +177,8 @@ The engine looks for `pedigree.hog` and the built-in campaign
   Scenery (slots 7 to 11, level markers `0` to `4`): barrels and a big
   tank that blow up when shot, a generator, a relay machine and a
   boulder that do not; the engine's clutter objects (type 11), set on
-  the floor of their cube with collision centred on the model. The
+  the floor of their cube, with the collision sphere lowered so its top
+  meets the model's (`scenery=1` in MODELS.txt). The
   hand-made shapes in model.py stay as defaults for any slot the
   manifest leaves out. Quaternius turrets lose too much at a 300-face
   budget; check a model with the preview renderer before using it.
@@ -314,7 +315,9 @@ ship state in PEDIGREE_DEBUG (which also logs `play lvl= fly= cc= cd=
 dead= end=` and the reactor), shoots robots it can see while weaving,
 picks up the miners, shoots the reactor, flies out, presses A outside
 flight, backs off and shoots when stuck (barrels), and ends with time and
-deaths per level. Pad signs: +rx turns right, +ry pitches the nose down,
+deaths per level. `--levels=DIR` plans on another levels folder, for a
+test hog built with `python3 -m tools.pdc.build --out DIR --levels DIR`
+(one level copied as level01.txt flies it alone). Pad signs: +rx turns right, +ry pitches the nose down,
 RB lowers the right wing. Always run the game in tests through it, or another memory cap: a
 runaway quit loop once took the whole machine down (2026-11-27). When
 driving it through `script`, the input pipe closing at the end arrives as

@@ -355,15 +355,31 @@ class BSPModel:
 
 
 def convert(path, radius, budget=300, yaw=0.0, pitch=0.0, linear=False, tints=None,
-            floor=None):
+            floor=None, scenery=False):
     """`floor`: if given, the model is lifted so its lowest point sits at
-    this height (a cube's floor is -10 from its centre)."""
+    this height (a cube's floor is -10 from its centre).
+
+    `scenery`: the engine gives clutter one collision sphere around the
+    object's origin. Sized to reach the model's sides, a sphere around the
+    middle of a low, wide model stands well above its top, an invisible
+    bump. So the origin is lowered until the sphere's top meets the
+    model's top (never below 0.3 above the model's foot, to stay inside
+    the cube), and the model gets `scenery` = (origin height above its
+    foot, sphere radius)."""
     verts, faces = load_obj(path, linear=linear, tints=tints)
     verts = place(verts, radius, yaw, pitch)
     if floor is not None:
         verts[:, 1] += floor - verts[:, 1].min()
+    if scenery:
+        size = 0.85 * float(np.linalg.norm(verts, axis=1).max())
+        height = float(verts[:, 1].max() - verts[:, 1].min())
+        origin = max(height - size, 0.3)
+        verts[:, 1] -= verts[:, 1].min() + origin
     v, t = reduce(verts, triangulate(faces), budget)
-    return BSPModel(to_polygons(v, t))
+    m = BSPModel(to_polygons(v, t))
+    if scenery:
+        m.scenery = (origin, size)
+    return m
 
 
 def load_manifest(path):
@@ -388,6 +404,8 @@ def load_manifest(path):
                     kw[k] = float(v)
                 elif k == "linear":
                     kw["linear"] = v == "1"
+                elif k == "scenery":
+                    kw["scenery"] = v == "1"
             out[int(slot)] = convert(os.path.join(base, file), float(radius), int(budget),
                                      tints=tints, **kw)
     return out

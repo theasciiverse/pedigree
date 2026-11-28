@@ -110,7 +110,7 @@ def parse(text):
 
 class Level:
     def __init__(self, text, walls, powerup_vclips=None, scenery=None):
-        """scenery: {marker: (model, half height, collision size, shields)}."""
+        """scenery: {marker: (model, origin height, collision size, shields)}."""
         self.powerup_vclips = powerup_vclips or {}
         self.scenery = scenery or {}
         self.name, self.cells = parse(text)
@@ -398,9 +398,9 @@ class Level:
         return bytes(o)
 
     def clutter(self, c):
-        model_num, half, size, shields = self.scenery[self.cells[c]]
+        model_num, origin, size, shields = self.scenery[self.cells[c]]
         x, y, z = ((a + 0.5) * CELL for a in c)
-        pos = (x, y - CELL / 2 + half + 0.2, z)
+        pos = (x, y - CELL / 2 + origin + 0.2, z)
         o = bytearray(struct.pack("<BBBBBBH", 11, 0, 0, 0, 1, 0, self.segnum[c]))
         o += vec(pos) + self.facing_start(c)
         o += struct.pack("<ii", fx(size), fx(shields)) + vec(pos)

@@ -11,7 +11,9 @@
 #   frame.ppm        the last frame
 #   dbg.txt          keys, ship state and hits (PEDIGREE_DEBUG)
 # Variables: T, COLS, ROWS, HOG (hog folder, default build/data),
-# GAMEARGS (default -nosound -nomusic).
+# GAMEARGS (default -nosound -nomusic), STREAM (where the terminal
+# stream goes, default OUT/out.txt; it grows by gigabytes on long runs,
+# so keep OUT on disk, or send it to /dev/null).
 # A new pilot "ace" takes: "4:ace\r|2:\r|1:\r|1:\r" (name, New game,
 # first level, difficulty); briefings then need Enter or Space.
 #
@@ -34,7 +36,7 @@ mkdir -p "$OUT/home" "$OUT/frames"
     PEDIGREE_FRAMES=$OUT/frames PEDIGREE_TEXTLOG=$OUT/text.txt \
     timeout -s KILL $((${T:-20} + 10)) script -qe -c "stty cols ${COLS:-100} rows ${ROWS:-30}; \
 systemd-run --user --scope -q -p MemoryMax=2G timeout ${T:-20} $GAME ${GAMEARGS:--nosound -nomusic} \
--hogdir ${HOG:-$ROOT/build/data}" "$OUT/out.txt" >/dev/null 2>&1 &
+-hogdir ${HOG:-$ROOT/build/data}" "${STREAM:-$OUT/out.txt}" >/dev/null 2>&1 &
 wait_for=$((${T:-20} + 10))
 # Return when the game is gone (the key feeder may still be sleeping).
 i=0

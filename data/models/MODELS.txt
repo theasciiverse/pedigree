@@ -3,7 +3,8 @@
 # Slots: 0 the player's ship, 1 drone, 4 wasp, 5 brute, 6 sentry, 7 to 11 scenery, 12 the Foreman, 13 the spark (2 and 3,
 # the reactor and its wreck, are drawn by code in model.py).
 # Options: tint=MATERIAL:r,g,b (repaint a material), floor=1 (stands on
-# the floor of its cube), yaw=DEGREES, linear=1 (Blender colours).
+# the floor of its cube), yaw=DEGREES, linear=1 (Blender colours),
+# scenery=1 (origin lowered so the collision sphere's top meets the model's).
 #
 # kenney-space-kit: Kenney's Space Kit 2.0, CC0 1.0 (License.txt), from
 # kenney.nl/assets/space-kit, zip sha256 d5d7cdf2635ed5a43a9187deaf409b6f
@@ -14,11 +15,11 @@
 5 kenney-space-kit/craft_cargoA.obj 5.6 300 tint=metalRed:0.65,0.25,0.85 tint=metal:0.45,0.42,0.5
 6 kenney-space-kit/turret_single.obj 5.0 300 floor=1 tint=metalRed:0.9,0.55,0.1
 # Scenery (level markers 0 to 4, see tools/pdc/level.py):
-7 kenney-space-kit/barrels.obj 4.5 300 tint=metalRed:0.85,0.2,0.1
-8 kenney-space-kit/machine_generatorLarge.obj 7.5 300
-9 kenney-space-kit/machine_wireless.obj 5.5 300
-10 kenney-space-kit/rock_largeA.obj 7.0 300 tint=rock:0.45,0.4,0.36 tint=rockTrack:0.35,0.3,0.27
-11 kenney-space-kit/machine_barrelLarge.obj 6.0 300
+7 kenney-space-kit/barrels.obj 4.5 300 scenery=1 tint=metalRed:0.85,0.2,0.1
+8 kenney-space-kit/machine_generatorLarge.obj 7.5 300 scenery=1
+9 kenney-space-kit/machine_wireless.obj 5.5 300 scenery=1
+10 kenney-space-kit/rock_largeA.obj 7.0 300 scenery=1 tint=rock:0.45,0.4,0.36 tint=rockTrack:0.35,0.3,0.27
+11 kenney-space-kit/machine_barrelLarge.obj 6.0 300 scenery=1
 # The Foreman (boss, level marker F):
 12 kenney-space-kit/craft_miner.obj 11.0 400 tint=metalRed:0.8,0.12,0.1 tint=metal:0.35,0.33,0.36
 # The spark (kamikaze, level marker ~): the drone's hull in blasting colours.

@@ -102,10 +102,8 @@ def build(out_dir, levels_dir=None):
     scenery = {}
     for marker, slot, shields in (("0", 7, 12.0), ("1", 8, 30000.0), ("2", 9, 30000.0),
                                   ("3", 10, 30000.0), ("4", 11, 40.0)):
-        pts = np.array(ham.models[slot].points)
-        half = (pts[:, 1].max() - pts[:, 1].min()) / 2
-        size = 0.85 * float(np.linalg.norm(pts, axis=1).max())
-        scenery[marker] = (slot, half, size, shields)
+        origin, size = ham.models[slot].scenery
+        scenery[marker] = (slot, origin, size, shields)
     ham.player_ship["expl_vclip"] = combat.V_BIG_PLAYER_EXPL
     # Gun points: the engine refuses one more than 5 units from the centre.
     ham.player_ship["gun_points"] = [
