@@ -4,7 +4,9 @@ all, which the engine's own frames (PEDIGREE_FRAMES) do not include.
 
     python3 tools/test/screen.py OUT/out.txt screen.png [COLS ROWS] [--message]
 
-With --message, the first frame showing a message in the top row.
+With --message, the first frame showing a message in the top row; with
+--back=K, the frame K frames before the end (the last ones are often the
+quit clearing the screen); with --find=TEXT, the first frame showing TEXT.
 
 Understands what our frontend sends: cursor moves, 24-bit colours, reset,
 and characters; half blocks (U+2580) are drawn as two colours, any other
@@ -105,6 +107,22 @@ def main():
         def top_text(grid):
             return any(ch.isalpha() for ch, _, _ in grid[0])
         draw(replay(data, cols, rows, top_text), out)
+        return 0
+    find = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--find=")]
+    if find:
+        def has(grid):
+            return any(find[0] in "".join(ch for ch, _, _ in row) for row in grid)
+        draw(replay(data, cols, rows, has), out)
+        return 0
+    back = [int(a.split("=")[1]) for a in sys.argv if a.startswith("--back=")]
+    if back:
+        total = data.count(b"\x1b[?2026l")
+        seen = [0]
+
+        def count(grid):
+            seen[0] += 1
+            return seen[0] >= total - back[0]
+        draw(replay(data, cols, rows, count), out)
         return 0
     # The last few frames are enough.
     cut = max(0, len(data) - 3_000_000)

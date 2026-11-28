@@ -40,6 +40,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "editor/editor.h"
 #include "u_mem.h"
 #include "gr.h"
+#include "palette.h"
 #include "dxxerror.h"
 #include "common/2d/bitmap.h"
 #include "physfsx.h"
@@ -706,6 +707,128 @@ static grs_disk_font grs_disk_font_read(NamedPHYSFS_File fp)
 
 }
 
+
+#if DXX_USE_TERM
+/* Pedigree: text on the screen is handed to the terminal as text
+ * (term/av_overlay.c) instead of being drawn in pixels, which at terminal
+ * resolution are a few blurred dots.  Each line goes over with its place
+ * on the screen and a palette colour: the font's own for colour fonts, the
+ * canvas's font colour otherwise.  Text drawn off screen (into a bitmap)
+ * is drawn as before. */
+extern "C" int pedigree_text(int x, int y, int w, int h, int centred, int colour, const char *s, int n);
+extern "C" void pedigree_text_cover(int x, int y, int w, int h);
+void pedigree_text_cover_canvas(const grs_canvas &canvas);	/* bitblt.cpp */
+
+namespace {
+
+static int font_colour(const grs_font &f)
+{
+	/* The most used colour among the brighter half of the font's pixels,
+	 * worked out once per font. */
+	static const grs_font *seen[16];
+	static int found[16];
+	for (unsigned i = 0; i < 16; ++i)
+		if (seen[i] == &f)
+			return found[i];
+	std::array<unsigned, 256> count{};
+	const unsigned nchars = f.ft_maxchar - f.ft_minchar + 1;
+	for (unsigned c = 0; c < nchars; ++c)
+	{
+		const unsigned w = (f.ft_flags & FT_PROPORTIONAL) ? f.ft_widths[c] : f.ft_w;
+		const uint8_t *d = (f.ft_flags & FT_PROPORTIONAL) ? f.ft_chars[c] : f.ft_data + c * w * f.ft_h;
+		if (!d)
+			continue;
+		for (unsigned k = 0; k < w * f.ft_h; ++k)
+			if (d[k] != TRANSPARENCY_COLOR)
+				++count[d[k]];
+	}
+	auto lum = [](unsigned i) { const auto &p = gr_palette[i]; return 3u * p.r + 6u * p.g + p.b; };
+	unsigned top = 0;
+	for (unsigned i = 0; i < 256; ++i)
+		if (count[i])
+			top = std::max(top, lum(i));
+	int best = 255;
+	unsigned most = 0;
+	for (unsigned i = 0; i < 256; ++i)
+		if (count[i] && 2 * lum(i) >= top && count[i] > most)
+			most = count[i], best = i;
+	static unsigned next;
+	seen[next % 16] = &f;
+	found[next % 16] = best;
+	++next;
+	return best;
+}
+
+/* Where a canvas sits on the screen, or false when it is not on it. */
+static bool on_screen(const grs_canvas &canvas, int &ox, int &oy)
+{
+	const auto &screen = grd_curscreen->sc_canvas.cv_bitmap;
+	const auto *base = screen.bm_data, *here = canvas.cv_bitmap.bm_data;
+	const std::size_t size = static_cast<std::size_t>(screen.bm_rowsize) * static_cast<std::size_t>(screen.bm_h);
+	if (!base || here < base || here >= base + size)
+		return false;
+	const std::size_t off = here - base;
+	ox = off % screen.bm_rowsize;
+	oy = off / screen.bm_rowsize;
+	return true;
+}
+
+static bool term_text(grs_canvas &canvas, const grs_font &f, const int x, int y, const char *s)
+{
+	int ox, oy;
+	if (!on_screen(canvas, ox, oy))
+		return false;
+	const int colour = (f.ft_flags & FT_COLOR) ? font_colour(f) : canvas.cv_font_fg_color;
+	if (colour == TRANSPARENCY_COLOR)
+		return true;
+	char line[160];
+	while (s)
+	{
+		const char *next = nullptr;
+		int n = 0, skip = 0;
+		float w = 0;
+		const char *p = s;
+		for (; *p; ++p)
+		{
+			const uint8_t c = *p;
+			if (c == '\n')
+			{
+				next = p + 1;
+				break;
+			}
+			if (c == CC_COLOR || c == CC_LSPACING)
+			{
+				if (c == CC_LSPACING && p[1])
+					skip = p[1] - '0';
+				if (p[1])
+					++p;
+				continue;
+			}
+			if (c <= 0x06)
+				continue;
+			w += get_char_width<float>(f, c, p[1]).spacing;
+			if (n < static_cast<int>(sizeof line))
+				line[n++] = c;
+		}
+		const int lx = x == 0x8000 ? get_centered_x(canvas, f, s) : x;
+		if (n)
+			pedigree_text(ox + lx, oy + y, static_cast<int>(w), f.ft_h, x == 0x8000, colour, line, n);
+		y += f.ft_h + skip;
+		s = next;
+	}
+	return true;
+}
+
+}
+
+void pedigree_text_cover_canvas(const grs_canvas &canvas)
+{
+	int ox, oy;
+	if (on_screen(canvas, ox, oy))
+		pedigree_text_cover(ox, oy, canvas.cv_bitmap.bm_w, canvas.cv_bitmap.bm_h);
+}
+#endif
+
 void gr_string(grs_canvas &canvas, const grs_font &cv_font, const int x, const int y, const char *const s)
 {
 	const auto &&[w, h]{gr_get_string_size(cv_font, s)};
@@ -737,6 +860,10 @@ static void gr_ustring_mono(grs_canvas &canvas, const grs_font &cv_font, const i
 
 void gr_string(grs_canvas &canvas, const grs_font &cv_font, const int x, const int y, const char *const s, const int w, const int h)
 {
+#if DXX_USE_TERM
+	if (term_text(canvas, cv_font, x, y, s))
+		return;
+#endif
 	if (y + h < 0)
 		return;
 	const auto bm_h{canvas.cv_bitmap.bm_h};
@@ -783,6 +910,10 @@ void gr_string(grs_canvas &canvas, const grs_font &cv_font, const int x, const i
 
 void gr_ustring(grs_canvas &canvas, const grs_font &cv_font, const int x, const int y, const char *const s)
 {
+#if DXX_USE_TERM
+	if (term_text(canvas, cv_font, x, y, s))
+		return;
+#endif
 #if DXX_USE_OGL
 	if (canvas.cv_bitmap.get_type() == bm_mode::ogl)
 	{

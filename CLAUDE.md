@@ -57,8 +57,17 @@ This folder is a git repo on DXX-Rebirth (remote `upstream`, full history;
   term build; gr_flip hands each frame's report over, so menus and
   briefings leave the bar empty. HUD messages (pick-ups, warnings) are
   terminal text too, centred in the top rows over the picture darkened
-  (hud.cpp reports them). Text menus over the picture are not
-  done yet.
+  (hud.cpp reports them). Every other line of text the engine draws on
+  the screen (menus, dialogs, briefings, high scores, credits) is
+  terminal text as well: gr_string and gr_ustring (common/2d/font.cpp)
+  hand each line over with its screen position and palette colour
+  (a colour font's most used bright colour) instead of drawing pixels,
+  text drawn into an off-screen bitmap excepted; characters drawn one at
+  a time (briefings) join into lines; a picture drawn over the screen
+  afterwards (show_fullscr, so every dialog box) hides the text under
+  it. av_overlay.c places each line at its cell over the picture
+  darkened (the half-block family) or writes it after the frame
+  (chafa, caca). The big font loses its size this way.
 - Engine hooks, each marked `Pedigree:` and behind `DXX_USE_TERM`: `main`
   strips our options (`--video=`, `--symbols=`), `event_poll` pumps the
   terminal first, and the console never prints to stdout (stdout is the
@@ -284,7 +293,12 @@ and the debug log in OUT; `tools/test/sheet.py` lays frames side by
 side, and `tools/test/screen.py OUT/out.txt screen.png` replays the
 recorded terminal stream into a picture of the whole screen (picture
 plus status line; the frames hold only the engine's canvas); with
-`--message` it stops at the first frame showing a message. Always run the game in tests through it, or another memory cap: a
+`--message` it stops at the first frame showing a message,
+`--find=TEXT` at the first showing TEXT, `--back=K` K frames before the
+end (the last frames are often the quit clearing the screen; static
+screens send few frames). `PEDIGREE_TEXTLOG=path` (set by keyrun.sh as
+OUT/text.txt) logs every line of text handed to the terminal: x, y,
+w, h, centred, palette colour, text. Always run the game in tests through it, or another memory cap: a
 runaway quit loop once took the whole machine down (2026-11-27). When
 driving it through `script`, the input pipe closing at the end arrives as
 Ctrl-D (fire plus slide right); a key sent in the same instant as the

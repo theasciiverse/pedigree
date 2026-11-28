@@ -54,7 +54,7 @@
 53	TXT_SKILL	Skill
 54	TXT_LEVELS	Levels
 55	TXT_TIME	Time
-56	-	(unused)
+56	TXT_REGISTER_DESCENT	The deep remembers every pilot.
 57	TXT_1ST	1st
 58	TXT_2ND	2nd
 59	TXT_3RD	3rd

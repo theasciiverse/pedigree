@@ -464,6 +464,7 @@ void gr_flip()
 		*dst++ = c >> 8;
 		*dst++ = c;
 	}
+	pedigree_text_screen(canvas_w, canvas_h, colours.data());
 	pedigree_hud_frame_done();
 	av_render_submit(rgb.data(), canvas_w, canvas_h, canvas_w * 3);
 	/* PEDIGREE_FRAME=path: keep the latest frame as a PPM, for tests. */

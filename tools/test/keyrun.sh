@@ -31,7 +31,7 @@ mkdir -p "$OUT/home" "$OUT/frames"
     done
     sleep "${T:-20}"
 ) | HOME=$OUT/home PEDIGREE_DEBUG=$OUT/dbg.txt PEDIGREE_FRAME=$OUT/frame.ppm \
-    PEDIGREE_FRAMES=$OUT/frames \
+    PEDIGREE_FRAMES=$OUT/frames PEDIGREE_TEXTLOG=$OUT/text.txt \
     timeout -s KILL $((${T:-20} + 10)) script -qe -c "stty cols ${COLS:-100} rows ${ROWS:-30}; \
 systemd-run --user --scope -q -p MemoryMax=2G timeout ${T:-20} $GAME ${GAMEARGS:--nosound -nomusic} \
 -hogdir ${HOG:-$ROOT/build/data}" "$OUT/out.txt" >/dev/null 2>&1 &

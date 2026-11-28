@@ -463,8 +463,16 @@ inside:
 
 }
 
+#if DXX_USE_TERM
+void pedigree_text_cover_canvas(const grs_canvas &canvas);
+#endif
+
 void show_fullscr(grs_canvas &canvas, grs_bitmap &bm, bool fill)
 {
+#if DXX_USE_TERM
+	/* Pedigree: a picture drawn over the screen hides the text under it. */
+	pedigree_text_cover_canvas(canvas);
+#endif
 	auto &scr = canvas.cv_bitmap;
 #if DXX_USE_OGL
 	if (bm.get_type() == bm_mode::linear && scr.get_type() == bm_mode::ogl &&
